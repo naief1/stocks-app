@@ -716,6 +716,7 @@ tr.row-tp td:first-child { border-right: 3px solid var(--yellow); }
     <button type="button" class="btn-system" data-action="export-current" title="تصدير المحفظة الحالية">💾 تصدير</button>
     <button type="button" class="btn-system" data-action="export-all" title="تصدير كل المحافظ">📦 تصدير الكل</button>
     <button type="button" class="btn-system" data-action="trigger-import">📂 استيراد</button>
+    <button type="button" class="btn-system" id="cloudSyncBtn" title="المزامنة السحابية عبر حساب جوجل">☁️ دخول</button>
     <button type="button" class="btn-system btn-icon-only" data-action="open-settings" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
     <input type="file" id="importFile" style="display:none" accept=".json">
   </div>
@@ -981,6 +982,9 @@ tr.row-tp td:first-child { border-right: 3px solid var(--yellow); }
   function safeSetItem(key, val) {
     try {
       localStorage.setItem(key, val);
+      if (window.__nkScheduleCloudPush && key && key.startsWith('nk_')) {
+        window.__nkScheduleCloudPush();
+      }
       return true;
     } catch (e) {
       console.error('Storage Error:', e);
@@ -3024,6 +3028,19 @@ tr.row-tp td:first-child { border-right: 3px solid var(--yellow); }
     updateUI();
     updateUndoButton();
 
+    window.__nkReloadFromStorage = () => {
+      loadGlobalSettings();
+      loadPortfoliosList();
+      loadActivePortfolioData();
+      applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+      renderPortfolioSwitcher();
+      updateUI();
+      updateUndoButton();
+    };
+    window.__nkNotify = (icon, title, msg, color) => {
+      try { showNotif(icon, title, msg, color); } catch (e) {}
+    };
+
     document.getElementById('portfolioSwitcher').addEventListener('change', e => switchPortfolio(e.target.value));
     document.getElementById('importFile').addEventListener('change', importData);
     document.getElementById('perfYearSelect').addEventListener('change', e => onPerfYearChange(e.target.value));
@@ -3113,6 +3130,165 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBD-XltZR4AzfR43wP1TujbqynQXj3ua7M",
+    authDomain: "stocks-app-6d07e.firebaseapp.com",
+    projectId: "stocks-app-6d07e",
+    storageBucket: "stocks-app-6d07e.firebasestorage.app",
+    messagingSenderId: "109612705555",
+    appId: "1:109612705555:web:202a247f04eea1de77dce6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  const btn = document.getElementById('cloudSyncBtn');
+  const DEVICE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  let currentUser = null;
+  let unsubSnapshot = null;
+  let pushTimer = null;
+  let isApplyingRemote = false;
+  let lastAppliedTs = 0;
+
+  function collectLocalData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('nk_')) {
+        data[k] = localStorage.getItem(k);
+      }
+    }
+    return data;
+  }
+
+  function applyRemoteData(remoteData) {
+    if (!remoteData || typeof remoteData !== 'object') return;
+    isApplyingRemote = true;
+    try {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('nk_') && !(k in remoteData)) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+      Object.entries(remoteData).forEach(([k, v]) => {
+        if (k.startsWith('nk_') && typeof v === 'string') {
+          localStorage.setItem(k, v);
+        }
+      });
+      if (window.__nkReloadFromStorage) window.__nkReloadFromStorage();
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  async function pushToCloud() {
+    if (!currentUser || isApplyingRemote) return;
+    try {
+      if (btn) btn.textContent = '☁️ جاري الحفظ...';
+      const ref = doc(db, 'users', currentUser.uid, 'appData', 'commandCenter');
+      const now = Date.now();
+      lastAppliedTs = now;
+      await setDoc(ref, {
+        updatedAt: now,
+        deviceId: DEVICE_ID,
+        data: collectLocalData()
+      });
+      if (btn) {
+        btn.textContent = '☁️ متزامن';
+        btn.style.borderColor = 'var(--green, #22c55e)';
+      }
+    } catch (err) {
+      console.error('Firebase push error:', err);
+      if (btn) btn.textContent = '⚠️ خطأ مزامنة';
+    }
+  }
+
+  window.__nkScheduleCloudPush = () => {
+    if (!currentUser || isApplyingRemote) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushToCloud, 1200);
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+
+    if (!user) {
+      if (btn) {
+        btn.textContent = '☁️ دخول';
+        btn.style.borderColor = '';
+        btn.title = 'تسجيل الدخول بحساب جوجل لتفعيل المزامنة السحابية';
+      }
+      return;
+    }
+
+    if (btn) {
+      btn.textContent = '☁️ جاري المزامنة...';
+      btn.title = `متصل: ${user.email || ''} (اضغط لتسجيل الخروج)`;
+    }
+
+    const ref = doc(db, 'users', user.uid, 'appData', 'commandCenter');
+    try {
+      const snap = await getDoc(ref);
+      if (snap.exists() && snap.data()?.data) {
+        const docData = snap.data();
+        lastAppliedTs = docData.updatedAt || Date.now();
+        applyRemoteData(docData.data);
+      } else {
+        await pushToCloud();
+      }
+      if (btn) {
+        btn.textContent = '☁️ متزامن';
+        btn.style.borderColor = 'var(--green, #22c55e)';
+      }
+
+      unsubSnapshot = onSnapshot(ref, (s) => {
+        if (!s.exists()) return;
+        const d = s.data();
+        if (!d || !d.data) return;
+        if (d.deviceId === DEVICE_ID) return;
+        if (d.updatedAt && d.updatedAt <= lastAppliedTs) return;
+        lastAppliedTs = d.updatedAt || Date.now();
+        applyRemoteData(d.data);
+        if (window.__nkNotify) {
+          window.__nkNotify('☁️', 'مزامنة سحابية', 'تم تحديث بيانات محافظك تلقائياً', 'var(--green)');
+        }
+      });
+    } catch (err) {
+      console.error('Firebase sync init error:', err);
+      if (btn) btn.textContent = '⚠️ خطأ مزامنة';
+    }
+  });
+
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      if (currentUser) {
+        if (confirm(`هل تريد تسجيل الخروج من المزامنة السحابية؟\n(${currentUser.email})`)) {
+          await signOut(auth);
+        }
+      } else {
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          console.error('Sign-in error:', err);
+          alert('تعذّر تسجيل الدخول: ' + (err.message || err.code));
+        }
+      }
+    });
+  }
 </script>
 </body>
 </html>
