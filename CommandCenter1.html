@@ -1,0 +1,3118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e1424">
+<title>ادارة الأسهم</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="dark"] {
+  --bg-main: #0e1424;
+  --bg-page:
+    radial-gradient(circle at 90% 16%, rgba(96, 76, 255, 0.36) 0%, rgba(78, 62, 204, 0.18) 32%, transparent 62%),
+    radial-gradient(circle at 46% 10%, rgba(56, 189, 248, 0.25) 0%, rgba(56, 152, 224, 0.10) 36%, transparent 66%),
+    radial-gradient(circle at 88% 88%, rgba(114, 86, 242, 0.30) 0%, transparent 58%),
+    radial-gradient(circle at 6% 86%, rgba(242, 146, 120, 0.24) 0%, rgba(190, 128, 98, 0.09) 32%, transparent 58%),
+    linear-gradient(135deg, #0b101d 0%, #11182c 48%, #171535 100%);
+  --bg-panel: rgba(19, 25, 41, 0.64);
+  --bg-panel-solid: rgba(20, 26, 43, 0.94);
+  --bg-box: rgba(31, 40, 62, 0.56);
+  --bg-input: rgba(12, 17, 30, 0.62);
+  --bg-hover: rgba(50, 63, 94, 0.72);
+  --border: rgba(255, 255, 255, 0.13);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --cyan: #60b4ff;
+  --green: #34c759;
+  --red: #ff5c5c;
+  --orange: #e5a93c;
+  --purple: #c49bff;
+  --yellow: #f0c24b;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg-main: #e8f1ff;
+  --bg-page:
+    radial-gradient(circle at 92% 18%, rgba(92, 72, 255, 0.88) 0%, rgba(120, 108, 255, 0.54) 28%, transparent 62%),
+    radial-gradient(circle at 46% 12%, rgba(128, 232, 255, 0.90) 0%, rgba(164, 224, 255, 0.46) 36%, transparent 68%),
+    radial-gradient(circle at 92% 88%, rgba(125, 104, 255, 0.84) 0%, rgba(154, 152, 255, 0.44) 34%, transparent 65%),
+    radial-gradient(circle at 6% 84%, rgba(255, 196, 176, 0.92) 0%, rgba(250, 236, 214, 0.66) 30%, transparent 62%),
+    radial-gradient(circle at 12% 45%, rgba(235, 244, 255, 0.92) 0%, transparent 58%),
+    linear-gradient(125deg, #f3f7ff 0%, #d4ebff 42%, #8e8dff 100%);
+  --bg-panel: rgba(255, 255, 255, 0.64);
+  --bg-panel-solid: rgba(255, 255, 255, 0.93);
+  --bg-box: rgba(255, 255, 255, 0.56);
+  --bg-input: rgba(255, 255, 255, 0.78);
+  --bg-hover: rgba(255, 255, 255, 0.88);
+  --border: rgba(255, 255, 255, 0.72);
+  --border-subtle: rgba(24, 32, 48, 0.10);
+  --glass-shadow: 0 8px 30px rgba(45, 58, 128, 0.10);
+  --text-main: #182030;
+  --text-muted: #4b5669;
+  --cyan: #0550ae;
+  --green: #147a32;
+  --red: #c91f2a;
+  --orange: #a85f00;
+  --purple: #6e3bc9;
+  --yellow: #9a6700;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, .header, .stat-box, .panel, .btn-system, .btn-theme, .btn-action, .act-btn,
+input, textarea, select, .alert-item, .sim-result-box, .modal-box, .perf-card,
+.portfolio-switch, .market-option {
+  transition: background-color .25s, color .25s, border-color .25s, box-shadow .25s;
+}
+body {
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  margin: 0;
+  padding: 18px 20px 26px;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg-main);
+  background-image: var(--bg-page);
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+.header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.header-actions {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-actions > .btn-system {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+}
+.header-actions > .btn-theme,
+.header-actions > .btn-icon-only {
+  flex: 0 0 auto;
+  min-width: 42px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-system {
+  background: var(--bg-box);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-family: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn-system:hover { background: var(--bg-hover); }
+.btn-system:disabled { cursor: not-allowed; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 4px 8px; font-size: 13px; }
+.btn-note-act { padding: 4px 12px; font-size: 12px; }
+.btn-theme {
+  background: var(--bg-box);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+.btn-theme:hover { background: var(--bg-hover); }
+.btn-action {
+  width: 100%; padding: 11px; border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 5px;
+  color: white; font-family: inherit;
+}
+.btn-primary { background: var(--cyan); color: #0d1117; }
+[data-theme="light"] .btn-primary { color: #ffffff; }
+.btn-primary:hover { opacity: .92; }
+.btn-clear-icon {
+  flex: 0 0 auto; width: auto; padding: 11px 13px; font-size: 16px;
+}
+.act-btn {
+  padding: 5px 8px; border: none; border-radius: 6px; cursor: pointer;
+  font-size: 12px; font-weight: 700; color: white; margin-left: 2px; font-family: inherit;
+}
+.bg-green { background: var(--green); color: #0d1117; }
+[data-theme="light"] .bg-green { color: #ffffff; }
+.bg-orange { background: var(--orange); color: #0d1117; }
+[data-theme="light"] .bg-orange { color: #ffffff; }
+.bg-purple { background: var(--purple); color: #0d1117; }
+[data-theme="light"] .bg-purple { color: #ffffff; }
+.bg-yellow { background: var(--yellow); color: #0d1117; }
+[data-theme="light"] .bg-yellow { color: #ffffff; }
+.bg-gray { background: var(--bg-box); color: var(--text-main); border: 1px solid var(--border); }
+.bg-red { background: var(--red); color: #ffffff; }
+.bg-cyan { background: var(--cyan); color: #0d1117; }
+[data-theme="light"] .bg-cyan { color: #ffffff; }
+.border-cyan { border-color: var(--cyan); }
+.border-green { border-color: var(--green); }
+.border-red { border-color: var(--red); }
+.border-orange { border-color: var(--orange); }
+.border-purple { border-color: var(--purple); }
+.txt-green { color: var(--green); } .txt-red { color: var(--red); }
+.txt-cyan { color: var(--cyan); } .txt-orange { color: var(--orange); }
+.txt-yellow { color: var(--yellow); } .txt-purple { color: var(--purple); }
+.txt-muted { color: var(--text-muted); }
+
+/* لوحة المؤشرات العلوية — 7 بطاقات في صف واحد متناسق */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+@media (max-width: 1200px) {
+  .dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .header, .stat-box, .panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg-panel-solid);
+  }
+}
+.stat-box {
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+  padding: 13px 8px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 0;
+}
+.stat-title {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.stat-sub { font-size: 10px; color: var(--text-muted); }
+.stat-ts { font-size: 10px; margin-right: 3px; }
+.stat-val {
+  font-size: clamp(15px, 1.35vw, 20px);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cash-btn { background: none; border: none; font-size: 16px; cursor: pointer; padding: 0 3px; line-height: 1; }
+.c-add { color: var(--green); } .c-sub { color: var(--orange); } .c-purple { color: var(--purple); }
+
+/* الشبكات */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+.tools-grid > .panel { margin-bottom: 0; min-width: 0; }
+@media (max-width: 1024px) {
+  .tools-grid { grid-template-columns: 1fr; }
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 3fr 7fr;
+  gap: 16px;
+  align-items: start;
+}
+.bottom-grid > .panel { margin-bottom: 0; min-width: 0; }
+@media (max-width: 960px) {
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.panel-top-cyan { border-top: 3px solid var(--cyan); }
+.panel-top-green { border-top: 3px solid var(--green); }
+.panel-top-purple { border-top: 3px solid var(--purple); }
+.panel-top-yellow { border-top: 3px solid var(--yellow); }
+.panel-top-orange { border-top: 3px solid var(--orange); }
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel-header-mb { margin-bottom: 12px; }
+.panel-title { margin: 0; }
+.panel-title-sm { margin: 0; font-size: 15px; }
+.panel-title-top { margin-top: 0; }
+.panel-title-mb { margin: 0 0 13px; }
+.flex-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.flex-controls-sm { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.flex-row-gap { display: flex; gap: 7px; }
+.flex-1 { flex: 1; }
+.flex-2 { flex: 2; }
+.form-group { margin-bottom: 11px; }
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.checkbox-row-my { margin: 10px 0; }
+.checkbox-row-mb { margin-bottom: 13px; }
+.checkbox-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+.checkbox-row label { margin: 0; cursor: pointer; }
+.hint-text { font-size: 11px; color: var(--text-muted); margin: 8px 0; }
+.modal-desc { font-size: 13px; margin: 0 0 12px; color: var(--text-muted); }
+.modal-subinfo { font-size: 12px; margin: 0 0 10px; }
+.modal-input { width: 100%; padding: 10px; margin-bottom: 10px; }
+.modal-input-last { width: 100%; padding: 10px; }
+.modal-menu { display: flex; flex-direction: column; gap: 8px; }
+.modal-menu-btn { padding: 10px; font-size: 13px; }
+.perf-select { width: auto; padding: 6px 10px; font-size: 13px; margin: 0; }
+.perf-select-year { min-width: 105px; }
+.perf-select-month { min-width: 135px; }
+
+label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+input[type="text"], input[type="number"], input[type="password"], input[type="date"], textarea, select {
+  width: 100%; padding: 9px 10px; background: var(--bg-input);
+  border: 1px solid var(--border); color: var(--text-main);
+  border-radius: 8px; font-size: 14px; font-family: inherit;
+}
+select option {
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.22);
+}
+textarea { resize: vertical; min-height: 60px; }
+.form-row-2 { display: flex; gap: 8px; margin-bottom: 11px; }
+.form-row-2 > input { flex: 1; }
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 6px; text-align: right; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+.sortable-th { cursor: pointer; user-select: none; }
+.sortable-th:hover { color: var(--cyan); }
+.sort-ind { font-size: 10px; color: var(--cyan); }
+.chk-inline { cursor: pointer; width: auto; }
+.td-center { text-align: center; }
+.td-muted-xs { color: var(--text-muted); font-size: 11px; }
+.td-bold { font-weight: 700; }
+
+/* تثبيت عمود الرمز أفقياً على الجوال والشاشات الضيقة فقط */
+@media (max-width: 1100px) {
+  #portfolioTable th:first-child,
+  #portfolioTable tbody tr:not(.expand-row):not(.empty-row) td:first-child {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: var(--bg-panel-solid);
+    box-shadow: -4px 0 8px rgba(0, 0, 0, 0.14);
+  }
+  #portfolioTable th:first-child {
+    z-index: 3;
+  }
+  #portfolioTable tbody tr.row-sl td:first-child {
+    background: linear-gradient(rgba(248, 81, 73, 0.16), rgba(248, 81, 73, 0.16)), var(--bg-panel-solid);
+  }
+  #portfolioTable tbody tr.row-tp td:first-child {
+    background: linear-gradient(rgba(227, 179, 65, 0.16), rgba(227, 179, 65, 0.16)), var(--bg-panel-solid);
+  }
+}
+
+.filter-row { display: flex; gap: 7px; margin-bottom: 13px; flex-wrap: wrap; }
+.filter-row input, .filter-row select { flex: 1; min-width: 100px; padding: 7px 9px; font-size: 13px; }
+.filter-row select { max-width: 130px; }
+.filter-date { max-width: 135px; }
+.note-add-row { display: flex; gap: 5px; margin-bottom: 13px; }
+.btn-note-add { font-size: 17px; padding: 5px 13px; }
+.alert-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: var(--bg-box); border: 1px solid var(--border-subtle);
+  padding: 8px 11px; border-radius: 8px; margin-bottom: 7px;
+  font-size: 13px; border-right: 3px solid var(--orange);
+}
+.del-alert { background: none; border: none; color: var(--red); cursor: pointer; font-weight: bold; font-size: 16px; }
+.calc-result-box {
+  margin-top: 13px;
+  padding: 12px;
+  background: var(--bg-box);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.calc-row-muted { color: var(--text-muted); }
+.calc-row-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.calc-total-val { font-size: 15px; }
+.sim-result-box {
+  background: var(--bg-box); border: 1px solid var(--border-subtle);
+  padding: 13px; border-radius: 8px;
+  margin-top: 13px; border-right: 4px solid var(--yellow); display: none;
+}
+.sim-line { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 13px; }
+.sim-line-total { border-top: 1px solid var(--border-subtle); padding-top: 7px; margin-top: 7px; }
+.sim-avg-val { font-weight: bold; font-size: 17px; }
+.expand-row td {
+  background: var(--bg-box); padding: 12px 14px !important;
+  border-bottom: 2px solid var(--border) !important;
+}
+.note-actions { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+.note-preview {
+  font-size: 12px; color: var(--text-muted); max-width: 120px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+  display: inline-block; vertical-align: middle;
+}
+.note-preview:hover, .note-empty:hover { color: var(--cyan); }
+.note-empty { color: var(--text-muted); opacity: 0.55; font-size: 12px; cursor: pointer; }
+.sltp-tag { font-size: 10px; }
+.op-badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+.op-sell { background: rgba(46,160,67,.16); color: var(--green); }
+.op-delist { background: rgba(248,81,73,.16); color: var(--red); }
+.op-purify { background: rgba(188,140,255,.16); color: var(--purple); }
+.status-badge {
+  display: inline-block; font-size: 11px; padding: 2px 7px;
+  border-radius: 4px; font-weight: 700; min-width: 70px; text-align: center;
+}
+.st-profit { background: rgba(46,160,67,.16); color: var(--green); }
+.st-loss { background: rgba(248,81,73,.16); color: var(--red); }
+.st-tp { background: rgba(227,179,65,.22); color: var(--yellow); }
+.st-sl { background: rgba(248,81,73,.28); color: var(--red); }
+.st-none { background: var(--bg-box); color: var(--text-muted); }
+.fetch-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-muted); opacity: 0.45; vertical-align: middle; flex-shrink: 0;
+}
+.fetch-dot.fetching { background: var(--orange); opacity: 1; animation: blink 1s infinite; }
+.fetch-dot.ok { background: var(--green); opacity: 1; box-shadow: 0 0 6px var(--green); }
+.fetch-dot.err { background: var(--red); opacity: 1; }
+@keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+.modal-overlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(8, 12, 24, 0.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--bg-panel-solid);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 14px; padding: 24px; width: 400px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+}
+.modal-box h3 { margin-top: 0; margin-bottom: 16px; }
+.modal-footer { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+.price-cell-val { cursor: pointer; padding: 2px 5px; border-radius: 4px; }
+.price-cell-val:hover { background: var(--bg-box); }
+.empty-row td {
+  text-align: center; color: var(--text-muted);
+  padding: 28px !important; font-size: 13px;
+}
+#notifBanner {
+  display: none; position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 2000; background: var(--bg-panel-solid);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 20px; font-size: 13px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.35); max-width: 380px; width: 90%;
+  animation: slideDown .3s ease;
+}
+#notifBanner.show { display: flex; gap: 10px; align-items: flex-start; }
+@keyframes slideDown { from { opacity: 0; transform: translate(-50%,-6px) } to { opacity: 1; transform: translate(-50%,0) } }
+.notif-icon { font-size: 20px; flex-shrink: 0; }
+.notif-body { flex: 1; }
+.notif-title { font-weight: 700; margin-bottom: 2px; font-size: 13px; }
+.notif-msg { font-size: 12px; color: var(--text-muted); }
+.notif-close { margin-right: auto; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 0 0 0 8px; }
+
+/* لوحة الأداء السنوي والشهري — 8 بطاقات في صف واحد متناسق */
+.perf-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+@media (max-width: 1250px) {
+  .perf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .perf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.perf-card {
+  background: var(--bg-box);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 11px 6px;
+  text-align: center;
+  min-width: 0;
+}
+.perf-label { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+.perf-val {
+  font-size: clamp(14px, 1.2vw, 17px);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.perf-val-sm { font-size: 13px; }
+.perf-compare { font-size: 10.5px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#historyBody tr:hover td { background: var(--bg-box); }
+#historyBody tr:has(.hist-chk:checked) td {
+  background: rgba(88,166,255,.10); border-color: rgba(88,166,255,.22);
+}
+tr.row-sl { background: rgba(248,81,73,.10) !important; }
+tr.row-tp { background: rgba(227,179,65,.10) !important; }
+tr.row-sl td:first-child { border-right: 3px solid var(--red); }
+tr.row-tp td:first-child { border-right: 3px solid var(--yellow); }
+.status-badge.st-sl,
+.status-badge.st-tp {
+  animation: pulseAlert 1.6s infinite;
+}
+@keyframes pulseAlert {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  50%      { box-shadow: 0 0 0 5px transparent; opacity: .75; }
+}
+#alertBar {
+  display: none;
+  background: var(--bg-box);
+  border: 1px solid var(--orange);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 13px;
+  font-size: 13px;
+  align-items: flex-start;
+  gap: 10px;
+  animation: slideDown .3s ease;
+}
+#alertBar.show { display: flex; }
+#alertBar.has-sl { border-color: var(--red); background: rgba(248,81,73,.08); }
+#alertBar .alert-icon { font-size: 20px; flex-shrink: 0; }
+#alertBar .alert-text { flex: 1; line-height: 1.8; }
+#alertBar .alert-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 11px;
+  margin: 0 3px;
+}
+.chip-sl { background: rgba(248,81,73,.15); color: var(--red); }
+.chip-tp { background: rgba(227,179,65,.2); color: var(--yellow); }
+
+.portfolio-switch {
+  display: flex; align-items: center; gap: 6px;
+  flex: 1.8 1 260px;
+  background: var(--bg-box);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-height: 38px;
+}
+.portfolio-switch label {
+  font-size: 12px; color: var(--text-muted); margin: 0; white-space: nowrap; font-weight: 600;
+}
+.portfolio-switch select {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 6px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 110px;
+  margin: 0;
+  box-shadow: none;
+}
+.portfolio-switch select:focus { outline: none; box-shadow: none; }
+.market-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.tag-us { background: rgba(88,166,255,.16); color: var(--cyan); }
+.tag-sa { background: rgba(46,160,67,.16); color: var(--green); }
+
+.market-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.market-option {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: inherit;
+  width: 100%;
+}
+.market-option:hover { background: var(--bg-box); }
+.market-option:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.market-option.selected {
+  border-color: var(--cyan);
+  background: rgba(88,166,255,.10);
+}
+.market-option .flag { font-size: 28px; display: block; margin-bottom: 6px; }
+.market-option .name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.market-option .desc { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ============ مودال الإعدادات ============ -->
+<div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal-box">
+    <h3 id="settingsModalTitle">⚙️ الإعدادات العامة</h3>
+    <div class="form-group">
+      <label for="apiKeyInput">مفتاح Finnhub API (للأسعار الحية — يعمل مع المحافظ الأمريكية)</label>
+      <input type="password" id="apiKeyInput" placeholder="من finnhub.io — مجاني">
+    </div>
+    <div class="checkbox-row checkbox-row-my">
+      <input type="checkbox" id="autoRefreshInput">
+      <label for="autoRefreshInput">تحديث الأسعار تلقائياً عند فتح الصفحة</label>
+    </div>
+    <p class="hint-text">
+      ملاحظة: Finnhub يغطي السوق الأمريكي فقط. للسوق السعودي، أدخل السعر يدوياً بالنقر على خلية السعر وسيتم حفظه تلقائياً.
+    </p>
+    <div class="modal-footer">
+      <button type="button" class="btn-system" data-action="close-modal" data-modal="settingsModal">إلغاء</button>
+      <button type="button" class="btn-system bg-cyan border-cyan" data-action="save-settings">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال أهداف السهم ============ -->
+<div class="modal-overlay" id="sltpModal" role="dialog" aria-modal="true" aria-labelledby="sltpModalTitle">
+  <div class="modal-box">
+    <h3 id="sltpModalTitle">🎯 أهداف السهم: <span id="sltpSymLabel" class="txt-cyan"></span></h3>
+    <div class="form-group">
+      <label for="sltpSL">⛔ حد الخسارة (Stop Loss)</label>
+      <input type="number" id="sltpSL" placeholder="سعر وقف الخسارة" step="0.0001">
+    </div>
+    <div class="form-group">
+      <label for="sltpTP">🎯 هدف الربح (Target Price)</label>
+      <input type="number" id="sltpTP" placeholder="سعر الهدف" step="0.0001">
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-system" data-action="close-modal" data-modal="sltpModal">إلغاء</button>
+      <button type="button" class="btn-system bg-green border-green" data-action="save-sltp">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال عام ============ -->
+<div class="modal-overlay" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+  <div class="modal-box">
+    <h3 id="actionModalTitle"></h3>
+    <div id="actionModalBody"></div>
+    <div class="modal-footer" id="actionModalFooter"></div>
+  </div>
+</div>
+
+<!-- ============ شريط الإشعار ============ -->
+<div id="notifBanner" role="status" aria-live="polite">
+  <span class="notif-icon" id="notifIcon">🔔</span>
+  <div class="notif-body">
+    <div id="notifTitle" class="notif-title"></div>
+    <div id="notifMsg" class="notif-msg"></div>
+  </div>
+  <button type="button" class="notif-close" data-action="close-notif" aria-label="إغلاق الإشعار">✕</button>
+</div>
+
+<!-- ============ الهيدر الممتد بعرض الشاشة ============ -->
+<div class="header">
+  <div class="header-actions">
+    <div class="portfolio-switch">
+      <label for="portfolioSwitcher">💼 المحفظة:</label>
+      <select id="portfolioSwitcher"></select>
+      <span class="market-tag tag-us" id="marketTag">🇺🇸 أمريكي</span>
+      <button type="button" class="btn-system btn-xs" data-action="new-portfolio" title="إنشاء محفظة جديدة" aria-label="إنشاء محفظة جديدة">➕</button>
+      <button type="button" class="btn-system btn-xs" data-action="portfolio-menu" title="خيارات المحفظة" aria-label="خيارات المحفظة">⚙️</button>
+    </div>
+    <button type="button" class="btn-theme" id="themeToggle" data-action="toggle-theme" title="تبديل الثيم" aria-label="تبديل الثيم">🌙</button>
+    <button type="button" class="btn-system" id="refreshPricesBtn" data-action="refresh-prices" title="تحديث الأسعار من Finnhub">
+      <span class="fetch-dot" id="fetchDot" title="حالة الأسعار"></span>
+      🔄 أسعار
+    </button>
+    <button type="button" class="btn-system" id="undoBtn" data-action="undo" title="تراجع عن آخر عملية">↩ تراجع <span id="undoCount"></span></button>
+    <button type="button" class="btn-system" data-action="export-current" title="تصدير المحفظة الحالية">💾 تصدير</button>
+    <button type="button" class="btn-system" data-action="export-all" title="تصدير كل المحافظ">📦 تصدير الكل</button>
+    <button type="button" class="btn-system" data-action="trigger-import">📂 استيراد</button>
+    <button type="button" class="btn-system btn-icon-only" data-action="open-settings" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
+    <input type="file" id="importFile" style="display:none" accept=".json">
+  </div>
+</div>
+
+<!-- ============ لوحة المؤشرات العلوية (7 بطاقات في صف واحد) ============ -->
+<div class="dashboard">
+  <div class="stat-box">
+    <div class="stat-title">الكاش المتاح
+      <button type="button" class="cash-btn c-add" data-action="manage-cash" data-op="add" title="إيداع كاش" aria-label="إيداع كاش">+</button>
+      <button type="button" class="cash-btn c-sub" data-action="manage-cash" data-op="sub" title="سحب كاش" aria-label="سحب كاش">-</button>
+    </div>
+    <div class="stat-val txt-cyan" id="uiCash">0.00 $</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-title">قيمة الأسهم (الأساس)</div>
+    <div class="stat-val" id="uiEquity">0.00 $</div>
+  </div>
+  <div class="stat-box border-cyan">
+    <div class="stat-title txt-cyan">ر/خ غير محققة
+      <span class="stat-sub" id="pricedCoverage"></span>
+      <span class="stat-ts" id="priceTimestamp"></span>
+    </div>
+    <div class="stat-val" id="uiUnrealized">—</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-title">صافي الأرباح المحققة</div>
+    <div class="stat-val" id="uiPnl">0.00 $</div>
+  </div>
+  <div class="stat-box border-orange">
+    <div class="stat-title txt-orange">إجمالي ر/خ الكلي
+      <span class="stat-sub" id="combinedPricedCoverage"></span>
+    </div>
+    <div class="stat-val" id="uiTotalCombinedPnl">0.00 $</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-title">معدل الصفقات الرابحة</div>
+    <div class="stat-val txt-orange" id="uiWinRate">0 %</div>
+  </div>
+  <div class="stat-box border-purple">
+    <div class="stat-title txt-purple">صندوق التطهير
+      <button type="button" class="cash-btn c-purple" data-action="pay-purification" title="إخراج التطهير" aria-label="إخراج التطهير">💸</button>
+    </div>
+    <div class="stat-val txt-purple" id="uiPurification">0.00 $</div>
+  </div>
+</div>
+
+<!-- ============ لوحة الأداء السنوي والشهري (8 بطاقات في صف واحد) ============ -->
+<div class="panel panel-top-green">
+  <div class="panel-header panel-header-mb">
+    <h3 class="txt-green panel-title-sm">📅 الأداء السنوي</h3>
+    <div class="flex-controls">
+      <button type="button" class="btn-system btn-sm" id="perfBackToNow" data-action="perf-back-now" style="display:none;">↩ السنة الحالية</button>
+      <select id="perfYearSelect" class="perf-select perf-select-year" aria-label="اختيار السنة"></select>
+      <select id="perfMonthSelect" class="perf-select perf-select-month" aria-label="اختيار الشهر"></select>
+    </div>
+  </div>
+  <div class="perf-grid" id="perfGrid"></div>
+</div>
+
+<!-- ============ المحفظة النشطة (ممتدة بعرض الشاشة بالكامل) ============ -->
+<div class="panel panel-top-cyan">
+  <h3 class="txt-cyan panel-title-mb">المحفظة النشطة</h3>
+  <div id="alertBar">
+    <span class="alert-icon" id="alertBarIcon">🔔</span>
+    <div class="alert-text" id="alertBarText"></div>
+  </div>
+  <div class="table-wrapper">
+    <table id="portfolioTable">
+      <thead>
+        <tr>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="symbol" title="فرز حسب الرمز">الرمز<span class="sort-ind" data-ind="symbol"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="shares" title="فرز حسب الكمية">الكمية<span class="sort-ind" data-ind="shares"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="avgPrice" title="فرز حسب المتوسط">المتوسط<span class="sort-ind" data-ind="avgPrice"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="breakEven" title="فرز حسب سعر التعادل">سعر التعادل<span class="sort-ind" data-ind="breakEven"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="totalCost" title="فرز حسب التكلفة">التكلفة<span class="sort-ind" data-ind="totalCost"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="price" title="فرز حسب السعر الحالي">السعر الحالي<span class="sort-ind" data-ind="price"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="pnl" title="فرز حسب الربح/الخسارة">ر/خ<span class="sort-ind" data-ind="pnl"></span></th>
+          <th class="sortable-th" data-action="sort-portfolio" data-sort="pnlPct" title="فرز حسب النسبة">الوضع<span class="sort-ind" data-ind="pnlPct"></span></th>
+          <th>ملاحظة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="portfolioBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ أدوات التداول (3 بطاقات متساوية أسفل المحفظة مباشرة) ============ -->
+<div class="tools-grid">
+  <div class="panel panel-top-cyan" id="openPosPanel">
+    <h3 class="txt-cyan panel-title-top">فتح مركز جديد</h3>
+    <div class="form-group"><input type="text" id="pSymbol" placeholder="الرمز (مثال: NVDA أو 2222)"></div>
+    <div class="form-group"><input type="number" id="pShares" placeholder="الكمية" step="any"></div>
+    <div class="form-group"><input type="number" id="pPrice" placeholder="السعر المنفذ" step="any"></div>
+    <div class="checkbox-row checkbox-row-mb">
+      <input type="checkbox" id="deductCash" checked>
+      <label for="deductCash">خصم التكلفة من الكاش</label>
+    </div>
+    <button type="button" class="btn-action btn-primary" data-action="open-position">إضافة للمحفظة</button>
+  </div>
+
+  <div class="panel panel-top-purple" id="calcPanel">
+    <h3 class="txt-purple panel-title-mb">حاسبة الصفقات</h3>
+    <div class="form-group"><input type="number" id="calcShares" placeholder="الكمية (عدد الأسهم)" step="any"></div>
+    <div class="form-group"><input type="number" id="calcPrice" placeholder="سعر السهم المنفذ" step="any"></div>
+    <div class="flex-row-gap">
+      <button type="button" class="btn-action bg-red flex-1" style="font-size:13px;" data-action="calc-buy">حساب الشراء</button>
+      <button type="button" class="btn-action bg-green flex-1" style="font-size:13px;" data-action="calc-sell">حساب البيع</button>
+      <button type="button" class="btn-action bg-gray btn-clear-icon" data-action="clear-calc" title="مسح الحقول" aria-label="مسح حقول حاسبة الصفقات">🗑</button>
+    </div>
+    <div id="calcResultBox" class="calc-result-box" style="display:none;">
+      <div class="calc-row">
+        <span>قيمة الأسهم الأساسية:</span> <span id="calcBase"></span>
+      </div>
+      <div class="calc-row calc-row-muted">
+        <span id="calcFeeLabel">عمولة التداول:</span> <span id="calcFee"></span>
+      </div>
+      <div id="calcTaxRow" class="calc-row calc-row-muted">
+        <span>الضريبة المضافة (15%):</span> <span id="calcTax"></span>
+      </div>
+      <div class="calc-row-total">
+        <span id="calcTotalLabel">الإجمالي:</span> <span id="calcTotal" class="calc-total-val"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-top-yellow" id="simPanel">
+    <h3 class="txt-yellow panel-title-top">تعديل الأسهم</h3>
+    <div class="form-row-2">
+      <input type="number" id="simOldShares" placeholder="الكمية الحالية" step="any">
+      <input type="number" id="simOldPrice" placeholder="المتوسط الحالي" step="any">
+    </div>
+    <div id="simBatchesContainer">
+      <div class="form-row-2 sim-batch">
+        <input type="number" class="simNewShares" placeholder="كمية الدفعة 1" step="any">
+        <input type="number" class="simNewPrice" placeholder="السعر المتوقع" step="any">
+      </div>
+    </div>
+    <div class="flex-row-gap">
+      <button type="button" class="btn-action bg-gray flex-1" data-action="add-sim-batch">+ دفعة</button>
+      <button type="button" class="btn-action bg-yellow flex-2" data-action="calc-sim">احسب</button>
+      <button type="button" class="btn-action bg-gray btn-clear-icon" data-action="clear-sim" title="مسح الحقول" aria-label="مسح حقول تعديل الأسهم">🗑</button>
+    </div>
+    <div class="sim-result-box" id="simResultBox">
+      <div class="sim-line"><span>إجمالي الأسهم:</span><span id="simResShares" class="txt-cyan td-bold"></span></div>
+      <div class="sim-line"><span>تكلفة الدفعات الجديدة:</span><span id="simResCost" class="txt-red"></span></div>
+      <div class="sim-line sim-line-total">
+        <span>المتوسط الجديد المتوقع:</span>
+        <span id="simResAvg" class="txt-yellow sim-avg-val"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ الصف السفلي: تنبيهات وملاحظات (30% يمين) + أرشيف الصفقات (70% يسار) ============ -->
+<div class="bottom-grid">
+  <div class="panel panel-top-orange">
+    <h3 class="txt-orange panel-title-top">تنبيهات وملاحظات</h3>
+    <div class="note-add-row">
+      <input type="text" id="noteInput" placeholder="أضف تنبيه...">
+      <button type="button" class="bg-orange act-btn btn-note-add" data-action="add-note" title="إضافة تنبيه" aria-label="إضافة تنبيه">+</button>
+    </div>
+    <div id="notesContainer"></div>
+  </div>
+
+  <div class="panel panel-top-purple">
+    <div class="panel-header">
+      <h3 class="txt-purple panel-title">أرشيف الصفقات التاريخية</h3>
+      <div class="flex-controls-sm">
+        <span id="selectedCount" class="txt-muted" style="font-size:12px;display:none;"></span>
+        <button type="button" class="btn-system btn-sm bg-red border-red" id="deleteSelectedBtn" style="display:none;" data-action="delete-selected-history">🗑 حذف المحدد</button>
+        <button type="button" class="btn-system btn-sm" id="toggleHistoryBtn" data-action="toggle-history">📂 عرض الأرشيف (0)</button>
+      </div>
+    </div>
+    <div id="historyCollapse" style="display:none;margin-top:13px;">
+      <div class="filter-row">
+        <input type="text" id="filterSymbol" placeholder="🔍 بحث بالرمز...">
+        <select id="filterType" aria-label="تصفية حسب نوع العملية">
+          <option value="">كل العمليات</option>
+          <option value="sell">بيع</option>
+          <option value="delist">شطب/إفلاس</option>
+          <option value="purify">تطهير</option>
+        </select>
+        <input type="date" id="filterDateFrom" class="filter-date" aria-label="من تاريخ">
+        <input type="date" id="filterDateTo" class="filter-date" aria-label="إلى تاريخ">
+        <button type="button" class="btn-system btn-sm" data-action="clear-filters">مسح</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px;"><input type="checkbox" id="selectAllHistory" class="chk-inline" title="تحديد الكل" aria-label="تحديد كل سجلات الأرشيف"></th>
+              <th>التاريخ</th>
+              <th>الرمز</th>
+              <th>العملية</th>
+              <th>الكمية</th>
+              <th>الربح/الخسارة</th>
+              <th>تفاصيل</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     إدارة المحافظ المتعددة — مع نوع السوق وحفظ الأسعار
+     ============================================================ */
+  const PF_LIST_KEY    = 'nk_pf_list';
+  const PF_ACTIVE_KEY  = 'nk_pf_active';
+  const PF_DATA_PREFIX = 'nk_pf_data_';
+  const PF_GLOBAL_KEY  = 'nk_pf_global';
+  const THEME_KEY      = 'nk_theme';
+  const BACKUP_KEY     = 'nk_last_backup';
+  const UNSAFE_KEYS    = new Set(['__proto__', 'constructor', 'prototype']);
+
+  let portfoliosList = [];
+  let activePortfolioId = 'main';
+  let globalSettings = { finnhubKey: '', autoRefreshOnLoad: false };
+
+  let state = {
+    cash: 0, purification: 0, portfolio: {}, history: [], notes: [], prices: {}
+  };
+
+  /* ============================================================
+     متغيرات النظام
+     ============================================================ */
+  let undoStack = [];
+  let lastCommittedSnap = '';
+  const MAX_UNDO = 10;
+  let simBatchCount = 1;
+  let currentSLTPSym = null;
+  let selectedPerfYear = null;
+  let selectedPerfMonth = 'all';
+  let isHistoryOpen = false;
+  let isFetchingPrices = false;
+  let fetchSessionId = 0;
+  let activeFetchController = null;
+  let activeFetchDelayTimer = null;
+  let activeFetchDelayResolve = null;
+  let lastFocusedBeforeModal = null;
+  let portfolioSortKey = null;
+  let portfolioSortDir = 'asc';
+
+  function isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && !UNSAFE_KEYS.has(k);
+  }
+
+  function syncCommittedSnap() {
+    lastCommittedSnap = JSON.stringify(state);
+  }
+
+  /* ============================================================
+     حفظ آمن في التخزين المحلي
+     ============================================================ */
+  function safeSetItem(key, val) {
+    try {
+      localStorage.setItem(key, val);
+      return true;
+    } catch (e) {
+      console.error('Storage Error:', e);
+      showNotif('⚠️', 'خطأ في التخزين', 'تعذّر الحفظ في المتصفح (قد تكون المساحة ممتلئة)', 'var(--red)', true);
+      return false;
+    }
+  }
+
+  /* ============================================================
+     تعقيم النصوص (حماية XSS)
+     ============================================================ */
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ============================================================
+     تطبيع بيانات المحفظة (مع الحماية ضد المفاتيح المحجوزة)
+     ============================================================ */
+  function normalizePortfolioData(raw) {
+    const src = (raw && typeof raw === 'object') ? raw : {};
+    const cleanPortfolio = {};
+    if (src.portfolio && typeof src.portfolio === 'object' && !Array.isArray(src.portfolio)) {
+      for (const sym of Object.keys(src.portfolio)) {
+        if (!isSafeKey(sym) || !Object.prototype.hasOwnProperty.call(src.portfolio, sym)) continue;
+        const item = src.portfolio[sym];
+        if (!item || typeof item !== 'object') continue;
+        const shares = Number(item.shares) || 0;
+        const totalCost = Number(item.totalCost) || 0;
+        const avgPrice = Number(item.avgPrice) || (shares > 0 ? totalCost / shares : 0);
+        if (shares > 0) {
+          cleanPortfolio[sym] = {
+            shares,
+            totalCost,
+            avgPrice,
+            note: typeof item.note === 'string' ? item.note : '',
+            sl: Math.max(0, Number(item.sl) || 0),
+            tp: Math.max(0, Number(item.tp) || 0)
+          };
+        }
+      }
+    }
+    const cleanHistory = Array.isArray(src.history) ? src.history.map(r => ({
+      date: typeof r?.date === 'string' ? r.date : getDateStr(),
+      symbol: typeof r?.symbol === 'string' ? r.symbol : '',
+      type: ['sell', 'delist', 'purify'].includes(r?.type) ? r.type : 'sell',
+      shares: Number(r?.shares) || 0,
+      pnl: Number(r?.pnl) || 0,
+      detail: typeof r?.detail === 'string' ? r.detail : ''
+    })) : [];
+    const cleanNotes = Array.isArray(src.notes)
+      ? src.notes.filter(n => typeof n === 'string' && n.trim() !== '')
+      : [];
+    const cleanPrices = {};
+    if (src.prices && typeof src.prices === 'object' && !Array.isArray(src.prices)) {
+      for (const sym of Object.keys(src.prices)) {
+        if (!isSafeKey(sym) || !Object.prototype.hasOwnProperty.call(src.prices, sym)) continue;
+        const val = Number(src.prices[sym]);
+        if (val > 0 && isFinite(val)) cleanPrices[sym] = val;
+      }
+    }
+    return {
+      cash: Number(src.cash) || 0,
+      purification: Math.max(0, Number(src.purification) || 0),
+      portfolio: cleanPortfolio,
+      history: cleanHistory,
+      notes: cleanNotes,
+      prices: cleanPrices
+    };
+  }
+
+  /* ============================================================
+     حساب العمولة والعملة ومقاييس المحفظة الموحّدة
+     ============================================================ */
+  function getActiveMarketType() {
+    const p = portfoliosList.find(x => x.id === activePortfolioId);
+    return (p && p.type) ? p.type : 'us';
+  }
+  function getCurrency() {
+    return getActiveMarketType() === 'sa' ? 'ر.س' : '$';
+  }
+
+  function getFeeDetails(N, P) {
+    const type = getActiveMarketType();
+    const baseValue = N * P;
+
+    if (type === 'sa') {
+      const comm = baseValue * 0.00155;
+      const tax = comm * 0.15;
+      return { comm: comm, tax: tax, total: comm + tax, type: 'sa' };
+    } else {
+      let comm = N * 0.0199;
+      comm = Math.max(1.99, comm);
+      const maxComm = baseValue * 0.0299;
+      comm = Math.min(comm, maxComm);
+      const tax = comm * 0.15;
+      return { comm: comm, tax: tax, total: comm + tax, type: 'us' };
+    }
+  }
+  function getFee(N, P) { return getFeeDetails(N, P).total; }
+
+  function getBreakEvenPrice(N, totalCost) {
+    if (!N || N <= 0 || !totalCost || totalCost <= 0) return 0;
+    const type = getActiveMarketType();
+    if (type === 'sa') {
+      return totalCost / (N * (1 - 0.00155 * 1.15));
+    } else {
+      const rawComm = Math.max(1.99, N * 0.0199);
+      const pNormal = (totalCost + rawComm * 1.15) / N;
+      const pCapped = totalCost / (N * (1 - 0.0299 * 1.15));
+      return Math.min(pNormal, pCapped);
+    }
+  }
+
+  function getPortfolioMetrics() {
+    let equity = 0;
+    let unrealized = 0;
+    let pricedCount = 0;
+    const keys = Object.keys(state.portfolio);
+    const totalSymbols = keys.length;
+
+    for (const sym of keys) {
+      const pos = state.portfolio[sym];
+      equity += pos.totalCost;
+      const cur = state.prices[sym];
+      if (cur > 0) {
+        unrealized += ((cur - pos.avgPrice) * pos.shares) - getFee(pos.shares, cur);
+        pricedCount++;
+      }
+    }
+    return { equity, unrealized, pricedCount, totalSymbols };
+  }
+
+  /* ============================================================
+     أدوات إدارة المحافظ
+     ============================================================ */
+  function genPortfolioId() {
+    return 'pf_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function abortPriceFetch() {
+    fetchSessionId++;
+    if (activeFetchController) {
+      activeFetchController.abort();
+      activeFetchController = null;
+    }
+    if (activeFetchDelayTimer) {
+      clearTimeout(activeFetchDelayTimer);
+      activeFetchDelayTimer = null;
+    }
+    if (activeFetchDelayResolve) {
+      activeFetchDelayResolve();
+      activeFetchDelayResolve = null;
+    }
+    isFetchingPrices = false;
+    const btn = document.getElementById('refreshPricesBtn');
+    if (btn) {
+      btn.innerHTML = `<span class="fetch-dot" id="fetchDot" title="حالة الأسعار"></span> 🔄 أسعار`;
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+  }
+
+  function activatePortfolio(id, { persistCurrent = true } = {}) {
+    abortPriceFetch();
+    if (persistCurrent) persistActivePortfolioData();
+    activePortfolioId = id;
+    safeSetItem(PF_ACTIVE_KEY, activePortfolioId);
+    loadActivePortfolioData();
+    undoStack = [];
+    selectedPerfYear = null;
+    selectedPerfMonth = 'all';
+    portfolioSortKey = null;
+    portfolioSortDir = 'asc';
+    const tsEl = document.getElementById('priceTimestamp');
+    if (tsEl) tsEl.innerText = '';
+    renderPortfolioSwitcher();
+    updateUI();
+    updateUndoButton();
+  }
+
+  function loadGlobalSettings() {
+    try {
+      const saved = localStorage.getItem(PF_GLOBAL_KEY);
+      if (saved) globalSettings = JSON.parse(saved);
+    } catch (e) {}
+    if (!globalSettings.finnhubKey) globalSettings.finnhubKey = '';
+    globalSettings.autoRefreshOnLoad = Boolean(globalSettings.autoRefreshOnLoad);
+  }
+  function saveGlobalSettings() {
+    safeSetItem(PF_GLOBAL_KEY, JSON.stringify(globalSettings));
+  }
+
+  function loadPortfoliosList() {
+    try {
+      const saved = localStorage.getItem(PF_LIST_KEY);
+      if (saved) portfoliosList = JSON.parse(saved);
+    } catch (e) {}
+
+    if (!portfoliosList || portfoliosList.length === 0) {
+      const oldData = localStorage.getItem('nk_v40_data');
+      const mainId = 'main';
+      portfoliosList = [{ id: mainId, name: 'الرئيسية', type: 'us' }];
+
+      let migratedData = normalizePortfolioData({});
+      if (oldData) {
+        try {
+          const parsed = JSON.parse(oldData);
+          migratedData = normalizePortfolioData(parsed);
+          if (parsed.finnhubKey) {
+            globalSettings.finnhubKey = parsed.finnhubKey;
+            saveGlobalSettings();
+          }
+        } catch (e) {}
+      }
+      safeSetItem(PF_DATA_PREFIX + mainId, JSON.stringify(migratedData));
+      safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+    }
+
+    let needsSave = false;
+    portfoliosList.forEach(p => {
+      if (!p.type) { p.type = 'us'; needsSave = true; }
+    });
+    if (needsSave) safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+
+    const active = localStorage.getItem(PF_ACTIVE_KEY);
+    if (active && portfoliosList.find(p => p.id === active)) {
+      activePortfolioId = active;
+    } else {
+      activePortfolioId = portfoliosList[0].id;
+      safeSetItem(PF_ACTIVE_KEY, activePortfolioId);
+    }
+  }
+
+  function loadActivePortfolioData() {
+    const saved = localStorage.getItem(PF_DATA_PREFIX + activePortfolioId);
+    if (saved) {
+      try {
+        state = normalizePortfolioData(JSON.parse(saved));
+      } catch (e) {
+        state = normalizePortfolioData({});
+      }
+    } else {
+      state = normalizePortfolioData({});
+    }
+    syncCommittedSnap();
+  }
+
+  function persistActivePortfolioData() {
+    safeSetItem(PF_DATA_PREFIX + activePortfolioId, JSON.stringify(state));
+  }
+
+  function getActivePortfolioName() {
+    const p = portfoliosList.find(x => x.id === activePortfolioId);
+    return p ? p.name : 'محفظة';
+  }
+  function getActivePortfolioType() {
+    const p = portfoliosList.find(x => x.id === activePortfolioId);
+    return p ? (p.type || 'us') : 'us';
+  }
+
+  function renderPortfolioSwitcher() {
+    const sel = document.getElementById('portfolioSwitcher');
+    if (!sel) return;
+    sel.innerHTML = portfoliosList.map(p => {
+      const tag = p.type === 'sa' ? '🇸🇦' : '🇺🇸';
+      return `<option value="${esc(p.id)}" ${p.id === activePortfolioId ? 'selected' : ''}>${tag} ${esc(p.name)}</option>`;
+    }).join('');
+
+    const tag = document.getElementById('marketTag');
+    if (tag) {
+      const type = getActivePortfolioType();
+      if (type === 'sa') {
+        tag.textContent = '🇸🇦 سعودي';
+        tag.className = 'market-tag tag-sa';
+      } else {
+        tag.textContent = '🇺🇸 أمريكي';
+        tag.className = 'market-tag tag-us';
+      }
+    }
+  }
+
+  function switchPortfolio(newId) {
+    if (newId === activePortfolioId) return;
+    if (!portfoliosList.find(p => p.id === newId)) return;
+
+    activatePortfolio(newId);
+
+    const type = getActivePortfolioType();
+    const typeLabel = type === 'sa' ? '🇸🇦 سعودي' : '🇺🇸 أمريكي';
+    showNotif('💼', 'المحفظة النشطة', `${getActivePortfolioName()} (${typeLabel})`, 'var(--cyan)');
+  }
+
+  /* ============================================================
+     إنشاء محفظة جديدة — مع اختيار النوع
+     ============================================================ */
+  let newPortfolioType = 'us';
+
+  function openNewPortfolioModal() {
+    newPortfolioType = 'us';
+    showModal('➕ إنشاء محفظة جديدة',
+      `<div class="form-group">
+         <label for="npName">اسم المحفظة</label>
+         <input type="text" id="npName" class="modal-input-last" placeholder="مثال: أمريكي / سعودي" maxlength="40">
+       </div>
+       <div class="form-group">
+         <label>نوع السوق (يحدد طريقة حساب العمولة)</label>
+         <div class="market-choice">
+           <button type="button" class="market-option selected" id="optUS" data-action="select-market-type" data-type="us">
+             <span class="flag">🇺🇸</span>
+             <div class="name">أمريكي</div>
+             <div class="desc">عمولة $1.99 أو 1.99¢/سهم<br>+ ضريبة 15%</div>
+           </button>
+           <button type="button" class="market-option" id="optSA" data-action="select-market-type" data-type="sa">
+             <span class="flag">🇸🇦</span>
+             <div class="name">سعودي</div>
+             <div class="desc">عمولة 0.155%<br>+ ضريبة 15%</div>
+           </button>
+         </div>
+       </div>`,
+      () => {
+        const name = fv('npName').trim();
+        if (!name) return showNotif('⚠️','اسم مطلوب','أدخل اسم المحفظة','var(--orange)');
+        if (portfoliosList.find(p => p.name === name)) {
+          return showNotif('⚠️','اسم مكرر','يوجد محفظة بنفس الاسم','var(--orange)');
+        }
+        if (portfoliosList.length >= 20) {
+          return showNotif('⚠️','حد أقصى','لا يمكن إنشاء أكثر من 20 محفظة','var(--orange)');
+        }
+
+        const newId = genPortfolioId();
+        portfoliosList.push({ id: newId, name: name, type: newPortfolioType });
+        safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+
+        const emptyState = normalizePortfolioData({});
+        safeSetItem(PF_DATA_PREFIX + newId, JSON.stringify(emptyState));
+
+        closeModal('actionModal');
+        activatePortfolio(newId);
+
+        const typeLabel = newPortfolioType === 'sa' ? '🇸🇦 سعودي' : '🇺🇸 أمريكي';
+        showNotif('✅','تم الإنشاء',`${name} — ${typeLabel}`, 'var(--green)');
+      }, '➕ إنشاء', 'bg-green border-green');
+  }
+
+  function selectMarketType(type) {
+    newPortfolioType = type;
+    document.getElementById('optUS')?.classList.toggle('selected', type === 'us');
+    document.getElementById('optSA')?.classList.toggle('selected', type === 'sa');
+  }
+
+  /* ============================================================
+     قائمة خيارات المحفظة
+     ============================================================ */
+  function openPortfolioMenu() {
+    const name = getActivePortfolioName();
+    const type = getActivePortfolioType();
+    const typeLabel = type === 'sa' ? '🇸🇦 سعودي' : '🇺🇸 أمريكي';
+    showModal(
+      `⚙️ خيارات المحفظة: <span class="txt-cyan">${esc(name)}</span> <span class="txt-muted" style="font-size:12px;">(${typeLabel})</span>`,
+      `<div class="modal-menu">
+        <button type="button" class="btn-system modal-menu-btn" data-action="rename-portfolio">✏️ إعادة تسمية المحفظة</button>
+        <button type="button" class="btn-system modal-menu-btn" data-action="change-portfolio-type">🔀 تغيير نوع السوق (${typeLabel})</button>
+        <button type="button" class="btn-system modal-menu-btn" data-action="duplicate-portfolio">📋 نسخ هذه المحفظة</button>
+        <button type="button" class="btn-system modal-menu-btn bg-red border-red" data-action="delete-portfolio">🗑 حذف هذه المحفظة</button>
+      </div>`,
+      null
+    );
+  }
+
+  function renameCurrentPortfolio() {
+    const current = getActivePortfolioName();
+    showModal('✏️ إعادة تسمية',
+      `<input type="text" id="rnName" class="modal-input-last" value="${esc(current)}" maxlength="40">`,
+      () => {
+        const newName = fv('rnName').trim();
+        if (!newName) return showNotif('⚠️','اسم مطلوب','أدخل اسماً','var(--orange)');
+        if (portfoliosList.find(p => p.id !== activePortfolioId && p.name === newName)) {
+          return showNotif('⚠️','اسم مكرر','يوجد محفظة بنفس الاسم','var(--orange)');
+        }
+        const p = portfoliosList.find(x => x.id === activePortfolioId);
+        if (p) p.name = newName;
+        safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+        renderPortfolioSwitcher();
+        closeModal('actionModal');
+        showNotif('✅','تم التعديل',`الاسم الجديد: ${newName}`,'var(--green)');
+      }, '💾 حفظ', 'bg-cyan border-cyan');
+  }
+
+  let changeToType = 'us';
+  function changePortfolioType() {
+    const currentType = getActivePortfolioType();
+    changeToType = currentType;
+    showModal('🔀 تغيير نوع السوق',
+      `<p class="modal-desc">
+        هذا التغيير يؤثر فقط على العمليات الجديدة. العمليات المسجّلة سابقاً لا تُعدّل.
+       </p>
+       <div class="market-choice">
+         <button type="button" class="market-option ${currentType === 'us' ? 'selected' : ''}" id="chgUS" data-action="select-change-type" data-type="us">
+           <span class="flag">🇺🇸</span>
+           <div class="name">أمريكي</div>
+           <div class="desc">$1.99 أو 1.99¢/سهم<br>+ ضريبة 15%</div>
+         </button>
+         <button type="button" class="market-option ${currentType === 'sa' ? 'selected' : ''}" id="chgSA" data-action="select-change-type" data-type="sa">
+           <span class="flag">🇸🇦</span>
+           <div class="name">سعودي</div>
+           <div class="desc">0.155%<br>+ ضريبة 15%</div>
+         </button>
+       </div>`,
+      () => {
+        const p = portfoliosList.find(x => x.id === activePortfolioId);
+        if (p) p.type = changeToType;
+        safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+        renderPortfolioSwitcher();
+        updateUI();
+        closeModal('actionModal');
+        const label = changeToType === 'sa' ? '🇸🇦 سعودي' : '🇺🇸 أمريكي';
+        showNotif('✅','تم التغيير',`النوع الجديد: ${label}`,'var(--green)');
+      }, '💾 حفظ', 'bg-cyan border-cyan');
+  }
+
+  function selectChangeType(type) {
+    changeToType = type;
+    document.getElementById('chgUS')?.classList.toggle('selected', type === 'us');
+    document.getElementById('chgSA')?.classList.toggle('selected', type === 'sa');
+  }
+
+  let dupType = 'us';
+  function duplicateCurrentPortfolio() {
+    if (portfoliosList.length >= 20) {
+      return showNotif('⚠️','حد أقصى','لا يمكن إنشاء أكثر من 20 محفظة','var(--orange)');
+    }
+    const suggestedName = getActivePortfolioName() + ' - نسخة';
+    const currentType = getActivePortfolioType();
+    dupType = currentType;
+    showModal('📋 نسخ المحفظة',
+      `<p class="modal-desc">سيتم إنشاء محفظة جديدة بنفس البيانات.</p>
+       <input type="text" id="dupName" class="modal-input" value="${esc(suggestedName)}" maxlength="40">
+       <label style="font-size:12px;">نوع السوق</label>
+       <div class="market-choice">
+         <button type="button" class="market-option ${currentType === 'us' ? 'selected' : ''}" id="dupUS" data-action="select-dup-type" data-type="us">
+           <span class="flag">🇺🇸</span>
+           <div class="name">أمريكي</div>
+         </button>
+         <button type="button" class="market-option ${currentType === 'sa' ? 'selected' : ''}" id="dupSA" data-action="select-dup-type" data-type="sa">
+           <span class="flag">🇸🇦</span>
+           <div class="name">سعودي</div>
+         </button>
+       </div>`,
+      () => {
+        const newName = fv('dupName').trim();
+        if (!newName) return showNotif('⚠️','اسم مطلوب','أدخل اسماً','var(--orange)');
+        if (portfoliosList.find(p => p.name === newName)) {
+          return showNotif('⚠️','اسم مكرر','يوجد محفظة بنفس الاسم','var(--orange)');
+        }
+        persistActivePortfolioData();
+        const newId = genPortfolioId();
+        portfoliosList.push({ id: newId, name: newName, type: dupType });
+        safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+
+        const cloned = JSON.parse(JSON.stringify(state));
+        safeSetItem(PF_DATA_PREFIX + newId, JSON.stringify(cloned));
+
+        closeModal('actionModal');
+        activatePortfolio(newId, { persistCurrent: false });
+        showNotif('✅','تم النسخ',`${newName} جاهزة`,'var(--green)');
+      }, '📋 نسخ', 'bg-cyan border-cyan');
+  }
+
+  function selectDupType(type) {
+    dupType = type;
+    document.getElementById('dupUS')?.classList.toggle('selected', type === 'us');
+    document.getElementById('dupSA')?.classList.toggle('selected', type === 'sa');
+  }
+
+  function deleteCurrentPortfolio() {
+    if (portfoliosList.length <= 1) {
+      return showNotif('⚠️','لا يمكن الحذف','يجب أن تبقى محفظة واحدة على الأقل','var(--orange)');
+    }
+    const name = getActivePortfolioName();
+    showConfirm(
+      '🗑 حذف المحفظة',
+      `سيتم حذف محفظة "<b>${esc(name)}</b>" نهائياً مع كل بياناتها.<br><br><b class="txt-red">لا يمكن التراجع عن هذا الإجراء.</b>`,
+      () => {
+        try { localStorage.removeItem(PF_DATA_PREFIX + activePortfolioId); } catch (e) {}
+        portfoliosList = portfoliosList.filter(p => p.id !== activePortfolioId);
+        safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+
+        closeModal('actionModal');
+        activatePortfolio(portfoliosList[0].id, { persistCurrent: false });
+        showNotif('🗑','تم الحذف',`حُذفت محفظة "${name}"`,'var(--orange)');
+      }
+    );
+  }
+
+  /* ============================================================
+     أدوات مساعدة
+     ============================================================ */
+  function fmt(n, dec = 2) {
+    if (isNaN(n) || n === null || !isFinite(n)) return '0.00';
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function getDateStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function getValidDate(id) {
+    const v = fv(id).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : getDateStr();
+  }
+  function fv(id) { return document.getElementById(id)?.value || ''; }
+  function fvn(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+
+  /* ============================================================
+     حفظ الحالة (مع التقاط اللقطة السابقة قبل التعديل للتراجع الصحيح)
+     ============================================================ */
+  function saveState(action) {
+    if (action && lastCommittedSnap) {
+      undoStack.push({ snap: lastCommittedSnap, action });
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      updateUndoButton();
+    }
+    persistActivePortfolioData();
+    syncCommittedSnap();
+    updateUI();
+  }
+
+  function updateUndoButton() {
+    const btn = document.getElementById('undoBtn');
+    const cnt = document.getElementById('undoCount');
+    if (!btn || !cnt) return;
+    if (undoStack.length === 0) {
+      btn.disabled = true; btn.style.opacity = '.5'; cnt.innerText = '';
+    } else {
+      btn.disabled = false; btn.style.opacity = '1'; cnt.innerText = `(${undoStack.length})`;
+    }
+  }
+
+  /* ============================================================
+     الثيم
+     ============================================================ */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    safeSetItem(THEME_KEY, theme);
+    document.getElementById('themeToggle').innerText = theme === 'dark' ? '🌙' : '☀️';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0e1424' : '#e8f1ff');
+  }
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  /* ============================================================
+     المودالات مع التركيز التلقائي وحصر التنقل بـ Tab
+     ============================================================ */
+  function openModal(id) {
+    const mod = document.getElementById(id);
+    if (!mod) return;
+    const wasAlreadyOpen = mod.classList.contains('open');
+    if (!wasAlreadyOpen && document.activeElement instanceof HTMLElement) {
+      lastFocusedBeforeModal = document.activeElement;
+    }
+    mod.classList.add('open');
+    requestAnimationFrame(() => {
+      const firstInput = mod.querySelector('input:not([type="hidden"]):not([type="checkbox"]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
+      if (firstInput) {
+        firstInput.focus();
+        if (typeof firstInput.select === 'function' && firstInput.type === 'text') {
+          firstInput.select();
+        }
+      } else {
+        const firstBtn = mod.querySelector('button:not([disabled])');
+        if (firstBtn) firstBtn.focus();
+      }
+    });
+  }
+  function closeModal(id) {
+    const mod = document.getElementById(id);
+    if (mod) mod.classList.remove('open');
+    if (!document.querySelector('.modal-overlay.open') && lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected) {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
+  }
+  function showModal(title, body, onConfirm, btnLabel = '✔ تأكيد', btnClass = '') {
+    document.getElementById('actionModalTitle').innerHTML = title;
+    document.getElementById('actionModalBody').innerHTML = body;
+    const footer = document.getElementById('actionModalFooter');
+    if (onConfirm) {
+      footer.innerHTML =
+        `<button type="button" class="btn-system" data-action="close-modal" data-modal="actionModal">إلغاء</button>
+         <button type="button" class="btn-system ${btnClass}" id="actionConfirmBtn">${btnLabel}</button>`;
+      document.getElementById('actionConfirmBtn').onclick = onConfirm;
+    } else {
+      footer.innerHTML = `<button type="button" class="btn-system" data-action="close-modal" data-modal="actionModal">إغلاق</button>`;
+    }
+    openModal('actionModal');
+  }
+  function showConfirm(title, msg, onConfirm) {
+    showModal(title, `<p>${msg}</p>`, onConfirm, '✔ تأكيد', 'bg-red border-red');
+  }
+
+  /* ============================================================
+     الإشعارات
+     ============================================================ */
+  let notifTimer = null;
+  function showNotif(icon, title, msg, color = 'var(--cyan)', persistent = false) {
+    document.getElementById('notifIcon').innerText = icon;
+    document.getElementById('notifTitle').innerText = title;
+    document.getElementById('notifTitle').style.color = color;
+    document.getElementById('notifMsg').innerText = msg;
+    document.getElementById('notifBanner').classList.add('show');
+    if (notifTimer) clearTimeout(notifTimer);
+    if (!persistent) notifTimer = setTimeout(closeNotifBanner, 4000);
+  }
+  function closeNotifBanner() {
+    document.getElementById('notifBanner').classList.remove('show');
+    if (notifTimer) clearTimeout(notifTimer);
+  }
+
+  /* ============================================================
+     الإعدادات العامة
+     ============================================================ */
+  function openSettings() {
+    document.getElementById('apiKeyInput').value = globalSettings.finnhubKey || '';
+    document.getElementById('autoRefreshInput').checked = Boolean(globalSettings.autoRefreshOnLoad);
+    openModal('settingsModal');
+  }
+  function saveSettings() {
+    globalSettings.finnhubKey = fv('apiKeyInput').trim();
+    globalSettings.autoRefreshOnLoad = document.getElementById('autoRefreshInput').checked;
+    saveGlobalSettings();
+    closeModal('settingsModal');
+    showNotif('✅', 'تم الحفظ', 'تم حفظ الإعدادات لكل المحافظ', 'var(--green)');
+  }
+
+  /* ============================================================
+     فرز جدول المحفظة النشطة
+     ============================================================ */
+  function togglePortfolioSort(key) {
+    const defaultDir = key === 'symbol' ? 'asc' : 'desc';
+    const secondDir = defaultDir === 'asc' ? 'desc' : 'asc';
+    if (portfolioSortKey !== key) {
+      portfolioSortKey = key;
+      portfolioSortDir = defaultDir;
+    } else if (portfolioSortDir === defaultDir) {
+      portfolioSortDir = secondDir;
+    } else {
+      portfolioSortKey = null;
+      portfolioSortDir = 'asc';
+    }
+    renderPortfolio();
+  }
+
+  /* ============================================================
+     توجيه الأحداث الموحّد (Event Delegation)
+     ============================================================ */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const act = el.dataset.action;
+    const sym = el.dataset.sym;
+    try {
+      // إجراءات الهيدر وإدارة المحافظ والمودالات
+      if (act === 'close-modal') closeModal(el.dataset.modal);
+      else if (act === 'close-notif') closeNotifBanner();
+      else if (act === 'save-settings') saveSettings();
+      else if (act === 'save-sltp') saveSLTP();
+      else if (act === 'new-portfolio') openNewPortfolioModal();
+      else if (act === 'portfolio-menu') openPortfolioMenu();
+      else if (act === 'rename-portfolio') renameCurrentPortfolio();
+      else if (act === 'change-portfolio-type') changePortfolioType();
+      else if (act === 'duplicate-portfolio') duplicateCurrentPortfolio();
+      else if (act === 'delete-portfolio') deleteCurrentPortfolio();
+      else if (act === 'select-market-type') selectMarketType(el.dataset.type);
+      else if (act === 'select-change-type') selectChangeType(el.dataset.type);
+      else if (act === 'select-dup-type') selectDupType(el.dataset.type);
+      else if (act === 'toggle-theme') toggleTheme();
+      else if (act === 'refresh-prices') refreshPrices();
+      else if (act === 'undo') doUndo();
+      else if (act === 'export-current') exportCurrent();
+      else if (act === 'export-all') exportAll();
+      else if (act === 'trigger-import') document.getElementById('importFile')?.click();
+      else if (act === 'open-settings') openSettings();
+      // إجراءات لوحة المؤشرات والأداء والأرشيف والفرز
+      else if (act === 'manage-cash') manageCash(el.dataset.op);
+      else if (act === 'pay-purification') payPurification();
+      else if (act === 'perf-back-now') backToCurrentPeriod();
+      else if (act === 'sort-portfolio') togglePortfolioSort(el.dataset.sort);
+      else if (act === 'delete-selected-history') deleteSelectedHistory();
+      else if (act === 'toggle-history') toggleHistoryPanel();
+      else if (act === 'clear-filters') clearFilters();
+      // إجراءات التداول والمحفظة والحاسبات والتنبيهات
+      else if (act === 'open-position') openPosition();
+      else if (act === 'dca') dcaPosition(sym);
+      else if (act === 'sell') sellPosition(sym);
+      else if (act === 'delist') delistPosition(sym);
+      else if (act === 'edit') editPosition(sym);
+      else if (act === 'sltp') openSLTP(sym);
+      else if (act === 'toggle-note') toggleNote(sym);
+      else if (act === 'save-note') saveNote(sym);
+      else if (act === 'edit-price') editLivePrice(sym);
+      else if (act === 'calc-buy') calculateTrade('buy');
+      else if (act === 'calc-sell') calculateTrade('sell');
+      else if (act === 'clear-calc') clearCalcPanel();
+      else if (act === 'clear-sim') clearSimPanel();
+      else if (act === 'add-note') addNote();
+      else if (act === 'add-sim-batch') addSimBatch();
+      else if (act === 'calc-sim') calcSimDCA();
+      else if (act === 'del-note') deleteNote(parseInt(el.dataset.idx, 10));
+    } catch (err) { console.error('Action Error:', err); }
+  });
+
+  /* ============================================================
+     العمليات الأساسية
+     ============================================================ */
+  function openPosition() {
+    const s = fv('pSymbol').toUpperCase().trim();
+    const n = fvn('pShares');
+    const p = fvn('pPrice');
+    const d = document.getElementById('deductCash').checked;
+    if (!s || !isSafeKey(s.toLowerCase()) || n <= 0 || p <= 0) {
+      return showNotif('⚠️','تنبيه','أدخل رمزاً وكمية وسعراً صحيحين','var(--orange)');
+    }
+    const c = (n * p) + getFee(n, p);
+    if (d) state.cash -= c;
+    if (!state.portfolio[s]) state.portfolio[s] = { shares: 0, totalCost: 0, avgPrice: 0, note: '', sl: 0, tp: 0 };
+    state.portfolio[s].shares += n;
+    state.portfolio[s].totalCost += c;
+    state.portfolio[s].avgPrice = state.portfolio[s].totalCost / state.portfolio[s].shares;
+    ['pSymbol','pShares','pPrice'].forEach(i => document.getElementById(i).value = '');
+    saveState(`شراء ${s}`);
+    showNotif('✅','مركز جديد',`${s} — ${fmt(n,0)} سهم`,'var(--green)');
+  }
+
+  function dcaPosition(sym) {
+    showModal(`تزويد ${esc(sym)}`,
+      `<input type="number" id="dn" class="modal-input" placeholder="الأسهم" step="any">
+       <input type="number" id="dp" class="modal-input" placeholder="السعر" step="any">
+       <div class="checkbox-row">
+         <input type="checkbox" id="dcaDeductCash" checked>
+         <label for="dcaDeductCash">خصم التكلفة من الكاش</label>
+       </div>`,
+      () => {
+        const n = fvn('dn'), p = fvn('dp');
+        const deduct = document.getElementById('dcaDeductCash').checked;
+        if (n > 0 && p > 0) {
+          const c = (n * p) + getFee(n, p);
+          if (deduct) state.cash -= c;
+          state.portfolio[sym].shares += n;
+          state.portfolio[sym].totalCost += c;
+          state.portfolio[sym].avgPrice = state.portfolio[sym].totalCost / state.portfolio[sym].shares;
+          saveState(`تزويد ${sym}`);
+          closeModal('actionModal');
+        } else {
+          showNotif('⚠️','تنبيه','أدخل كمية وسعراً أكبر من صفر','var(--orange)');
+        }
+      });
+  }
+
+  function sellPosition(sym) {
+    const pos = state.portfolio[sym];
+    showModal(`بيع ${esc(sym)}`,
+      `<p class="modal-subinfo">متوسط: ${fmt(pos.avgPrice,4)} | المتاح: ${fmt(pos.shares, 0)}</p>
+       <input type="number" id="sn" class="modal-input" placeholder="الكمية" max="${pos.shares}" step="any">
+       <input type="number" id="sp" class="modal-input" placeholder="سعر البيع" step="any">
+       <input type="number" id="spu" class="modal-input" placeholder="مبلغ التطهير (اختياري)" min="0" step="any">
+       <div class="form-group">
+         <label for="sDate">تاريخ العملية</label>
+         <input type="date" id="sDate" value="${getDateStr()}">
+       </div>`,
+      () => {
+        const n = fvn('sn'), p = fvn('sp'), pu = Math.max(0, fvn('spu'));
+        const opDate = getValidDate('sDate');
+        if (n > 0 && p > 0 && n <= pos.shares + 1e-8) {
+          const sellQty = Math.min(n, pos.shares);
+          const c = pos.avgPrice * sellQty;
+          const net = (sellQty * p) - getFee(sellQty, p);
+          state.cash += net;
+          state.portfolio[sym].shares -= sellQty;
+          state.portfolio[sym].totalCost -= c;
+          state.purification += pu;
+          state.history.push({
+            date: opDate, symbol: sym, type: 'sell', shares: sellQty,
+            pnl: net - c,
+            detail: `${fmt(pos.avgPrice,3)} → ${fmt(p,3)}`
+          });
+          if (state.portfolio[sym].shares <= 1e-8) {
+            delete state.portfolio[sym];
+            delete state.prices[sym];
+          }
+          saveState(`بيع ${sym}`);
+          closeModal('actionModal');
+          showNotif('✅','تم البيع',`${sym} — صافي ${fmt(net)} ${getCurrency()}`,'var(--green)');
+        } else {
+          showNotif('⚠️','تنبيه','تحقق من الكمية وسعر البيع','var(--orange)');
+        }
+      });
+  }
+
+  function delistPosition(sym) {
+    showModal('شطب السهم',
+      `<p class="modal-desc">سيتم مسح السهم وحساب قيمته كخسارة محققة.</p>
+       <div class="form-group">
+         <label for="delistDate">تاريخ الشطب</label>
+         <input type="date" id="delistDate" value="${getDateStr()}">
+       </div>`,
+      () => {
+        const opDate = getValidDate('delistDate');
+        state.history.push({
+          date: opDate, symbol: sym, type: 'delist',
+          shares: state.portfolio[sym].shares,
+          pnl: -state.portfolio[sym].totalCost,
+          detail: 'شطب/إفلاس'
+        });
+        delete state.portfolio[sym];
+        delete state.prices[sym];
+        saveState('شطب ' + sym);
+        closeModal('actionModal');
+      }, '✔ تأكيد الشطب', 'bg-red border-red');
+  }
+
+  function editPosition(sym) {
+    const pos = state.portfolio[sym];
+    showModal(`تعديل ${esc(sym)}`,
+      `<input type="number" id="en" class="modal-input" value="${pos.shares}" step="any">
+       <input type="number" id="ep" class="modal-input-last" value="${pos.avgPrice}" step="any">`,
+      () => {
+        const n = fvn('en'), p = fvn('ep');
+        if (n < 0) {
+          return showNotif('⚠️','تنبيه','الكمية لا يمكن أن تكون سالبة','var(--orange)');
+        }
+        if (n === 0) {
+          showConfirm('🗑 حذف السهم',
+            `أدخلت كمية تساوي صفراً. هل تريد حذف سهم <b>${esc(sym)}</b> من المحفظة؟`,
+            () => {
+              delete state.portfolio[sym];
+              delete state.prices[sym];
+              saveState('حذف ' + sym);
+              closeModal('actionModal');
+            });
+          return;
+        }
+        if (p <= 0) {
+          return showNotif('⚠️','تنبيه','يجب أن يكون السعر أكبر من صفر','var(--orange)');
+        }
+        state.portfolio[sym].shares = n;
+        state.portfolio[sym].avgPrice = p;
+        state.portfolio[sym].totalCost = n * p;
+        saveState('تعديل ' + sym);
+        closeModal('actionModal');
+      });
+  }
+
+  /* ============================================================
+     الكاش والتطهير
+     ============================================================ */
+  function manageCash(op) {
+    showModal(op === 'add' ? 'إيداع كاش' : 'سحب كاش',
+      `<input type="number" id="mc" class="modal-input-last" placeholder="المبلغ" step="any">`,
+      () => {
+        const v = fvn('mc');
+        if (v > 0) {
+          op === 'add' ? state.cash += v : state.cash -= v;
+          saveState('تعديل الكاش');
+          closeModal('actionModal');
+        } else {
+          showNotif('⚠️','تنبيه','أدخل مبلغاً أكبر من صفر','var(--orange)');
+        }
+      }, 'تأكيد', 'bg-cyan border-cyan');
+  }
+
+  function payPurification() {
+    if (state.purification <= 0) return showNotif('ℹ️','التطهير','الصندوق فارغ حالياً','var(--cyan)');
+    showModal('إخراج التطهير',
+      `<input type="number" id="pu" class="modal-input" placeholder="المبلغ (المتاح: ${fmt(state.purification)})" max="${state.purification}" step="any">
+       <div class="form-group">
+         <label for="puDate">تاريخ الإخراج</label>
+         <input type="date" id="puDate" value="${getDateStr()}">
+       </div>
+       <div class="checkbox-row">
+         <input type="checkbox" id="puDeductCash" checked>
+         <label for="puDeductCash">خصم المبلغ من كاش المحفظة</label>
+       </div>`,
+      () => {
+        const v = fvn('pu');
+        const opDate = getValidDate('puDate');
+        const deductCash = document.getElementById('puDeductCash')?.checked;
+        if (v > 0 && v <= state.purification + 1e-8) {
+          const payAmt = Math.min(v, state.purification);
+          state.purification = Math.max(0, state.purification - payAmt);
+          if (deductCash) state.cash -= payAmt;
+          state.history.push({
+            date: opDate,
+            symbol: 'تطهير',
+            type: 'purify',
+            pnl: -payAmt,
+            detail: deductCash ? 'إخراج تطهير (من الكاش)' : 'إخراج تطهير (خارجي)'
+          });
+          saveState('إخراج تطهير');
+          closeModal('actionModal');
+          showNotif('✅', 'تم التطهير', `تم إخراج ${fmt(payAmt)} ${getCurrency()}`, 'var(--purple)');
+        } else {
+          showNotif('⚠️', 'تنبيه', 'أدخل مبلغاً صحيحاً ضمن رصيد صندوق التطهير', 'var(--orange)');
+        }
+      });
+  }
+
+  /* ============================================================
+     الملاحظات على الأسهم
+     ============================================================ */
+  function findNoteRow(sym) {
+    return Array.from(document.querySelectorAll('#portfolioBody tr.expand-row'))
+      .find(r => r.dataset.noteFor === sym);
+  }
+  function toggleNote(sym) {
+    const r = findNoteRow(sym);
+    if (r) {
+      r.style.display = r.style.display === 'none' ? 'table-row' : 'none';
+      if (r.style.display !== 'none') r.querySelector('textarea')?.focus();
+    }
+  }
+  function saveNote(sym) {
+    const r = findNoteRow(sym);
+    const el = r ? r.querySelector('textarea') : null;
+    if (el && state.portfolio[sym]) {
+      state.portfolio[sym].note = el.value.trim();
+      r.style.display = 'none';
+      saveState(null);
+    }
+  }
+
+  /* ============================================================
+     التنبيهات العامة
+     ============================================================ */
+  function addNote() {
+    const t = fv('noteInput').trim();
+    if (t) {
+      state.notes.push(t);
+      document.getElementById('noteInput').value = '';
+      saveState(null);
+    }
+  }
+  function deleteNote(idx) { state.notes.splice(idx, 1); saveState(null); }
+  function renderNotes() {
+    const c = document.getElementById('notesContainer');
+    c.innerHTML = state.notes.map((n, i) =>
+      `<div class="alert-item"><span>${esc(n)}</span>
+        <button type="button" class="del-alert" data-action="del-note" data-idx="${i}" aria-label="حذف التنبيه">×</button></div>`
+    ).join('');
+  }
+
+  /* ============================================================
+     SL/TP
+     ============================================================ */
+  function openSLTP(sym) {
+    currentSLTPSym = sym;
+    const pos = state.portfolio[sym];
+    document.getElementById('sltpSymLabel').innerText = sym;
+    document.getElementById('sltpSL').value = pos.sl || '';
+    document.getElementById('sltpTP').value = pos.tp || '';
+    openModal('sltpModal');
+  }
+  function saveSLTP() {
+    if (!currentSLTPSym) return;
+    state.portfolio[currentSLTPSym].sl = Math.max(0, fvn('sltpSL'));
+    state.portfolio[currentSLTPSym].tp = Math.max(0, fvn('sltpTP'));
+    saveState('تحديث أهداف ' + currentSLTPSym);
+    closeModal('sltpModal');
+    showNotif('✅','تم الحفظ','تم تحديث أهداف السهم','var(--green)');
+  }
+
+  /* ============================================================
+     تعديل السعر يدوياً (مع إمكانية المسح والحفظ الدائم في state.prices)
+     ============================================================ */
+  function editLivePrice(sym) {
+    showModal(`تعديل السعر: ${esc(sym)}`,
+      `<input type="number" id="lp" class="modal-input-last" value="${state.prices[sym] || ''}" placeholder="اتركه فارغاً لمسح السعر" step="any">`,
+      () => {
+        const raw = fv('lp').trim();
+        if (raw === '') {
+          delete state.prices[sym];
+          saveState(null);
+          showNotif('🗑','تم مسح السعر',`${sym} بدون تسعير`,'var(--orange)');
+          return closeModal('actionModal');
+        }
+        const v = parseFloat(raw);
+        if (v > 0 && isFinite(v)) {
+          state.prices[sym] = v;
+          saveState(null);
+          showNotif('✏️','سعر يدوي',`${sym}: ${fmt(v,3)} ${getCurrency()}`,'var(--orange)');
+          closeModal('actionModal');
+        } else {
+          showNotif('⚠️','تنبيه','أدخل سعراً أكبر من صفر أو اتركه فارغاً للمسح','var(--orange)');
+        }
+      });
+  }
+
+  /* ============================================================
+     حاسبة الصفقات
+     ============================================================ */
+  function calculateTrade(type) {
+    const shares = fvn('calcShares');
+    const price = fvn('calcPrice');
+    if (shares <= 0 || price <= 0) {
+      return showNotif('⚠️','تنبيه','أدخل الكمية والسعر بشكل صحيح','var(--orange)');
+    }
+    const baseValue = shares * price;
+    const fees = getFeeDetails(shares, price);
+    const cur = getCurrency();
+
+    document.getElementById('calcBase').innerText = `${fmt(baseValue)} ${cur}`;
+    document.getElementById('calcFee').innerText = `${fmt(fees.comm)} ${cur}`;
+    document.getElementById('calcFeeLabel').innerText = fees.type === 'sa' ? 'عمولة (0.155%):' : 'عمولة التداول:';
+    document.getElementById('calcTaxRow').style.display = 'flex';
+    document.getElementById('calcTax').innerText = `${fmt(fees.tax)} ${cur}`;
+
+    if (type === 'buy') {
+      document.getElementById('calcTotalLabel').innerText = 'الإجمالي المطلوب دفعه (شراء):';
+      document.getElementById('calcTotal').innerText = `${fmt(baseValue + fees.total)} ${cur}`;
+      document.getElementById('calcTotal').className = 'calc-total-val txt-red';
+    } else {
+      document.getElementById('calcTotalLabel').innerText = 'الصافي المستلم (بيع):';
+      document.getElementById('calcTotal').innerText = `${fmt(baseValue - fees.total)} ${cur}`;
+      document.getElementById('calcTotal').className = 'calc-total-val txt-green';
+    }
+    document.getElementById('calcResultBox').style.display = 'block';
+  }
+
+  /* ============================================================
+     مسح حقول الحاسبة والمحاكاة
+     ============================================================ */
+  function clearCalcPanel() {
+    document.getElementById('calcShares').value = '';
+    document.getElementById('calcPrice').value = '';
+    document.getElementById('calcResultBox').style.display = 'none';
+  }
+
+  function clearSimPanel() {
+    document.getElementById('simOldShares').value = '';
+    document.getElementById('simOldPrice').value = '';
+    const batches = document.querySelectorAll('#simBatchesContainer .sim-batch');
+    batches.forEach((b, i) => {
+      if (i > 0) b.remove();
+      else {
+        b.querySelector('.simNewShares').value = '';
+        b.querySelector('.simNewPrice').value = '';
+      }
+    });
+    simBatchCount = 1;
+    document.getElementById('simResultBox').style.display = 'none';
+  }
+
+  /* ============================================================
+     محاكاة DCA
+     ============================================================ */
+  function addSimBatch() {
+    simBatchCount++;
+    const cont = document.getElementById('simBatchesContainer');
+    const div = document.createElement('div');
+    div.className = 'form-row-2 sim-batch';
+    div.innerHTML = `<input type="number" class="simNewShares" placeholder="كمية الدفعة ${simBatchCount}" step="any">
+                     <input type="number" class="simNewPrice" placeholder="السعر المتوقع" step="any">`;
+    cont.appendChild(div);
+  }
+  function calcSimDCA() {
+    const oldShares = fvn('simOldShares');
+    const oldPrice = fvn('simOldPrice');
+    if (oldShares < 0 || oldPrice < 0) {
+      return showNotif('⚠️','تنبيه','لا يمكن إدخال كمية أو متوسط بالسالب','var(--orange)');
+    }
+    if (oldShares > 0 && oldPrice <= 0) {
+      return showNotif('⚠️','تنبيه','أدخل المتوسط الحالي للأسهم الموجودة','var(--orange)');
+    }
+    if (oldPrice > 0 && oldShares <= 0) {
+      return showNotif('⚠️','تنبيه','أدخل الكمية الحالية مع المتوسط','var(--orange)');
+    }
+    let totalShares = oldShares;
+    let totalCost = totalShares * oldPrice;
+    let newCost = 0;
+    let hasNegative = false;
+    let hasIncomplete = false;
+    document.querySelectorAll('.sim-batch').forEach(b => {
+      const s = parseFloat(b.querySelector('.simNewShares').value) || 0;
+      const p = parseFloat(b.querySelector('.simNewPrice').value) || 0;
+      if (s < 0 || p < 0) { hasNegative = true; return; }
+      if ((s > 0 && p <= 0) || (p > 0 && s <= 0)) { hasIncomplete = true; return; }
+      if (s > 0 && p > 0) {
+        const fee = getFee(s, p);
+        totalShares += s;
+        totalCost += (s * p) + fee;
+        newCost += (s * p) + fee;
+      }
+    });
+    if (hasNegative) {
+      return showNotif('⚠️','تنبيه','لا يمكن إدخال قيم سالبة في الدفعات','var(--orange)');
+    }
+    if (hasIncomplete) {
+      return showNotif('⚠️','تنبيه','أكمل الكمية والسعر لكل دفعة مدخلة','var(--orange)');
+    }
+    if (totalShares <= 0) {
+      return showNotif('⚠️','تنبيه','أدخل كمية وسعراً صحيحين للحساب','var(--orange)');
+    }
+    const cur = getCurrency();
+    document.getElementById('simResShares').innerText = fmt(totalShares, 0);
+    document.getElementById('simResCost').innerText = `${fmt(newCost)} ${cur}`;
+    document.getElementById('simResAvg').innerText = `${fmt(totalCost / totalShares, 4)} ${cur}`;
+    document.getElementById('simResultBox').style.display = 'block';
+  }
+
+  /* ============================================================
+     التحديث العام
+     ============================================================ */
+  function updateUI() {
+    renderPortfolio();
+    renderAlertBar();
+    renderHistory();
+    renderNotes();
+    renderStats();
+    renderPerformance();
+    updateUndoButton();
+  }
+
+  function renderAlertBar() {
+    const bar = document.getElementById('alertBar');
+    const icon = document.getElementById('alertBarIcon');
+    const text = document.getElementById('alertBarText');
+    if (!bar) return;
+
+    const slAlerts = [];
+    const tpAlerts = [];
+
+    for (const sym of Object.keys(state.portfolio)) {
+      const pos = state.portfolio[sym];
+      const cur = state.prices[sym];
+      if (!cur) continue;
+      if (pos.sl && cur <= pos.sl) slAlerts.push({ sym, cur, sl: pos.sl });
+      if (pos.tp && cur >= pos.tp) tpAlerts.push({ sym, cur, tp: pos.tp });
+    }
+
+    if (slAlerts.length === 0 && tpAlerts.length === 0) {
+      bar.classList.remove('show', 'has-sl');
+      return;
+    }
+
+    bar.classList.add('show');
+    bar.classList.toggle('has-sl', slAlerts.length > 0);
+    icon.innerText = slAlerts.length > 0 ? '🚨' : '🎯';
+
+    let html = '';
+    if (slAlerts.length > 0) {
+      html += `<b class="txt-red">${slAlerts.length} عند وقف الخسارة:</b> `;
+      slAlerts.forEach(a => {
+        html += `<span class="alert-chip chip-sl">${esc(a.sym)} @ ${fmt(a.cur,3)} ≤ ${fmt(a.sl,3)}</span>`;
+      });
+    }
+    if (tpAlerts.length > 0) {
+      if (html) html += '<br>';
+      html += `<b class="txt-yellow">${tpAlerts.length} عند الهدف:</b> `;
+      tpAlerts.forEach(a => {
+        html += `<span class="alert-chip chip-tp">${esc(a.sym)} @ ${fmt(a.cur,3)} ≥ ${fmt(a.tp,3)}</span>`;
+      });
+    }
+    text.innerHTML = html;
+  }
+
+  function renderStats() {
+    const { equity, unrealized, pricedCount, totalSymbols } = getPortfolioMetrics();
+    let totalPnl = 0, wins = 0, losses = 0;
+    const curSymbol = getCurrency();
+
+    state.history.forEach(r => {
+      if (r.type !== 'purify') {
+        totalPnl += r.pnl;
+        if (r.pnl > 0) wins++; else if (r.pnl < 0) losses++;
+      }
+    });
+
+    const ce = document.getElementById('uiCash');
+    ce.innerText = `${fmt(state.cash)} ${curSymbol}`;
+    ce.className = state.cash < 0 ? 'stat-val txt-red' : 'stat-val txt-cyan';
+
+    document.getElementById('uiEquity').innerText = `${fmt(equity)} ${curSymbol}`;
+
+    const covEl = document.getElementById('pricedCoverage');
+    const coverageText = (totalSymbols > 0 && pricedCount > 0 && pricedCount < totalSymbols)
+      ? `(${pricedCount}/${totalSymbols})`
+      : '';
+    if (covEl) covEl.innerText = coverageText;
+
+    const combCovEl = document.getElementById('combinedPricedCoverage');
+    if (combCovEl) {
+      if (totalSymbols > 0 && pricedCount === 0) combCovEl.innerText = '(دون تسعير)';
+      else combCovEl.innerText = coverageText;
+    }
+
+    const ure = document.getElementById('uiUnrealized');
+    if (pricedCount > 0) {
+      ure.innerText = `${unrealized >= 0 ? '+' : ''}${fmt(unrealized)} ${curSymbol}`;
+      ure.className = unrealized >= 0 ? 'stat-val txt-green' : 'stat-val txt-red';
+    } else {
+      ure.innerText = '—';
+      ure.className = 'stat-val txt-muted';
+    }
+
+    const pe = document.getElementById('uiPnl');
+    pe.innerText = `${totalPnl >= 0 ? '+' : ''}${fmt(totalPnl)} ${curSymbol}`;
+    pe.className = totalPnl >= 0 ? 'stat-val txt-green' : 'stat-val txt-red';
+
+    const combinedPnl = totalPnl + unrealized;
+    const cpe = document.getElementById('uiTotalCombinedPnl');
+    if (cpe) {
+      cpe.innerText = `${combinedPnl >= 0 ? '+' : ''}${fmt(combinedPnl)} ${curSymbol}`;
+      cpe.className = combinedPnl >= 0 ? 'stat-val txt-green' : 'stat-val txt-red';
+    }
+
+    document.getElementById('uiWinRate').innerText =
+      fmt((wins + losses) === 0 ? 0 : (wins / (wins + losses) * 100), 1) + ' %';
+
+    document.getElementById('uiPurification').innerText = `${fmt(state.purification || 0)} ${curSymbol}`;
+  }
+
+  function renderPortfolio() {
+    const tbody = document.getElementById('portfolioBody');
+
+    // تحديث مؤشرات الفرز في رؤوس الجدول
+    document.querySelectorAll('#portfolioTable .sort-ind').forEach(ind => {
+      if (ind.dataset.ind === portfolioSortKey) {
+        ind.textContent = portfolioSortDir === 'asc' ? ' ▲' : ' ▼';
+      } else {
+        ind.textContent = '';
+      }
+    });
+
+    // الحفاظ على حالة الملاحظات المفتوحة والنصوص غير المحفوظة وموضع المؤشر أثناء تحديث الأسعار
+    const openNotesDrafts = {};
+    let focusedNoteSym = null;
+    let selStart = null;
+    let selEnd = null;
+    const activeEl = document.activeElement;
+
+    tbody.querySelectorAll('tr.expand-row').forEach(r => {
+      const symKey = r.dataset.noteFor;
+      if (r.style.display !== 'none' && symKey) {
+        const ta = r.querySelector('textarea');
+        openNotesDrafts[symKey] = ta ? ta.value : (state.portfolio[symKey]?.note || '');
+        if (activeEl && activeEl === ta) {
+          focusedNoteSym = symKey;
+          selStart = ta.selectionStart;
+          selEnd = ta.selectionEnd;
+        }
+      }
+    });
+
+    tbody.innerHTML = '';
+    const keys = Object.keys(state.portfolio);
+    if (!keys.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="10">لا يوجد أسهم في المحفظة حالياً</td></tr>';
+      return;
+    }
+
+    const rows = keys.map(sym => {
+      const pos = state.portfolio[sym];
+      const cur = state.prices[sym] || 0;
+      const hasCur = cur > 0;
+      const pnlAmt = hasCur ? ((cur - pos.avgPrice) * pos.shares) - getFee(pos.shares, cur) : 0;
+      const pnlPct = (hasCur && pos.totalCost > 0) ? (pnlAmt / pos.totalCost * 100) : 0;
+      const breakEven = getBreakEvenPrice(pos.shares, pos.totalCost);
+      return { sym, pos, cur, hasCur, pnlAmt, pnlPct, breakEven };
+    });
+
+    if (portfolioSortKey) {
+      const dir = portfolioSortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => {
+        if (portfolioSortKey === 'symbol') {
+          return a.sym.localeCompare(b.sym, 'en') * dir;
+        }
+        if (['price', 'pnl', 'pnlPct'].includes(portfolioSortKey)) {
+          if (a.hasCur !== b.hasCur) return a.hasCur ? -1 : 1;
+          const va = portfolioSortKey === 'price' ? a.cur : (portfolioSortKey === 'pnl' ? a.pnlAmt : a.pnlPct);
+          const vb = portfolioSortKey === 'price' ? b.cur : (portfolioSortKey === 'pnl' ? b.pnlAmt : b.pnlPct);
+          return (va - vb) * dir;
+        }
+        if (portfolioSortKey === 'breakEven') return (a.breakEven - b.breakEven) * dir;
+        return ((a.pos[portfolioSortKey] || 0) - (b.pos[portfolioSortKey] || 0)) * dir;
+      });
+    }
+
+    rows.forEach(({ sym, pos, cur, hasCur, pnlAmt, pnlPct, breakEven }) => {
+      const sl = pos.sl || 0;
+      const tp = pos.tp || 0;
+      const safeSym = esc(sym);
+
+      let statusHtml = '<span class="status-badge st-none">—</span>';
+      if (hasCur) {
+        if (sl > 0 && cur <= sl) statusHtml = '<span class="status-badge st-sl">⛔ وقف خسارة</span>';
+        else if (tp > 0 && cur >= tp) statusHtml = '<span class="status-badge st-tp">🎯 عند الهدف</span>';
+        else if (pnlAmt >= 0) statusHtml = `<span class="status-badge st-profit">▲ ${fmt(pnlPct,1)}%</span>`;
+        else statusHtml = `<span class="status-badge st-loss">▼ ${fmt(Math.abs(pnlPct),1)}%</span>`;
+      }
+
+      let sltpHtml = '';
+      if (sl > 0) sltpHtml += `<span class="sltp-tag txt-red">SL:${fmt(sl,3)}</span> `;
+      if (tp > 0) sltpHtml += `<span class="sltp-tag txt-green">TP:${fmt(tp,3)}</span>`;
+
+      const priceDisplay = hasCur
+        ? `<span class="price-cell-val txt-cyan" data-action="edit-price" data-sym="${safeSym}">${fmt(cur,3)}</span>`
+        : `<span class="price-cell-val note-empty" data-action="edit-price" data-sym="${safeSym}">—</span>`;
+
+      const pnlDisplay = hasCur
+        ? `<span class="td-bold ${pnlAmt >= 0 ? 'txt-green' : 'txt-red'}">${pnlAmt >= 0 ? '+' : ''}${fmt(pnlAmt)}</span>`
+        : '<span class="txt-muted">—</span>';
+
+      const noteText = pos.note || '';
+      const safeNote = esc(noteText);
+      const noteHtml = noteText
+        ? `<span class="note-preview" title="${safeNote}" data-action="toggle-note" data-sym="${safeSym}">${safeNote}</span>`
+        : `<span class="note-empty" data-action="toggle-note" data-sym="${safeSym}">+</span>`;
+
+      let rowClass = '';
+      if (hasCur && sl > 0 && cur <= sl) rowClass = 'row-sl';
+      else if (hasCur && tp > 0 && cur >= tp) rowClass = 'row-tp';
+
+      const tr = document.createElement('tr');
+      if (rowClass) tr.className = rowClass;
+      tr.innerHTML = `
+        <td><b class="txt-cyan">${safeSym}</b>${sltpHtml ? '<br><span style="white-space:nowrap;">' + sltpHtml + '</span>' : ''}</td>
+        <td>${fmt(pos.shares, 0)}</td>
+        <td class="txt-orange">${fmt(pos.avgPrice, 4)}</td>
+        <td class="txt-yellow" title="سعر البيع لاسترداد رأس المال بعد عمولة البيع وضريبة 15%">${fmt(breakEven, 4)}</td>
+        <td>${fmt(pos.totalCost)}</td>
+        <td>${priceDisplay}</td>
+        <td>${pnlDisplay}</td>
+        <td>${statusHtml}</td>
+        <td>${noteHtml}</td>
+        <td>
+          <button type="button" class="act-btn bg-green"  data-action="dca"    data-sym="${safeSym}" title="زيادة الكمية">➕ تزويد</button>
+          <button type="button" class="act-btn bg-orange" data-action="sell"   data-sym="${safeSym}" title="بيع كمية">💰 بيع</button>
+          <button type="button" class="act-btn bg-purple" data-action="delist" data-sym="${safeSym}" title="إفلاس أو شطب نهائي">⚰️ شطب</button>
+          <button type="button" class="act-btn bg-gray"   data-action="edit"   data-sym="${safeSym}" title="تعديل الكمية/المتوسط">✏️ تعديل</button>
+          <button type="button" class="act-btn bg-cyan"   data-action="sltp"   data-sym="${safeSym}" title="ضبط الأهداف">🎯 أهداف</button>
+        </td>`;
+
+      const hasDraft = Object.prototype.hasOwnProperty.call(openNotesDrafts, sym);
+      const noteRow = document.createElement('tr');
+      noteRow.dataset.noteFor = sym;
+      noteRow.className = 'expand-row';
+      noteRow.style.display = hasDraft ? 'table-row' : 'none';
+      noteRow.innerHTML = `<td colspan="10">
+        <textarea placeholder="سبب الدخول، خطتك...">${esc(hasDraft ? openNotesDrafts[sym] : noteText)}</textarea>
+        <div class="note-actions">
+          <button type="button" class="btn-system btn-note-act bg-cyan" data-action="save-note" data-sym="${safeSym}">💾 حفظ</button>
+          <button type="button" class="btn-system btn-note-act" data-action="toggle-note" data-sym="${safeSym}">إغلاق</button>
+        </div></td>`;
+
+      tbody.appendChild(tr);
+      tbody.appendChild(noteRow);
+
+      if (focusedNoteSym === sym) {
+        const restoredTa = noteRow.querySelector('textarea');
+        if (restoredTa) {
+          restoredTa.focus();
+          if (selStart !== null && selEnd !== null) {
+            restoredTa.setSelectionRange(selStart, selEnd);
+          }
+        }
+      }
+    });
+  }
+
+  /* ============================================================
+     الأداء السنوي والشهري
+     ============================================================ */
+  const ARABIC_MONTHS = [
+    { num: '01', name: 'يناير' },
+    { num: '02', name: 'فبراير' },
+    { num: '03', name: 'مارس' },
+    { num: '04', name: 'أبريل' },
+    { num: '05', name: 'مايو' },
+    { num: '06', name: 'يونيو' },
+    { num: '07', name: 'يوليو' },
+    { num: '08', name: 'أغسطس' },
+    { num: '09', name: 'سبتمبر' },
+    { num: '10', name: 'أكتوبر' },
+    { num: '11', name: 'نوفمبر' },
+    { num: '12', name: 'ديسمبر' }
+  ];
+
+  function getCurrentYearStr() {
+    return String(new Date().getFullYear());
+  }
+
+  function populatePerfDropdowns() {
+    const yearSel = document.getElementById('perfYearSelect');
+    const monthSel = document.getElementById('perfMonthSelect');
+    if (!yearSel || !monthSel) return;
+
+    const currentYear = getCurrentYearStr();
+    const years = new Set();
+    years.add(currentYear);
+    state.history.forEach(r => { if (r.date && r.date.length >= 4) years.add(r.date.slice(0, 4)); });
+    const sortedYears = Array.from(years).sort().reverse();
+
+    if (!selectedPerfYear || !years.has(selectedPerfYear)) {
+      selectedPerfYear = currentYear;
+    }
+
+    yearSel.innerHTML = sortedYears.map(y =>
+      `<option value="${y}" ${y === selectedPerfYear ? 'selected' : ''}>${y}</option>`
+    ).join('');
+
+    const validMonths = new Set(['all', ...ARABIC_MONTHS.map(m => m.num)]);
+    if (!selectedPerfMonth || !validMonths.has(selectedPerfMonth)) {
+      selectedPerfMonth = 'all';
+    }
+
+    monthSel.innerHTML =
+      `<option value="all" ${selectedPerfMonth === 'all' ? 'selected' : ''}>السنة كاملة</option>` +
+      ARABIC_MONTHS.map(m =>
+        `<option value="${m.num}" ${selectedPerfMonth === m.num ? 'selected' : ''}>${m.name}</option>`
+      ).join('');
+
+    const btn = document.getElementById('perfBackToNow');
+    if (btn) {
+      btn.style.display = (selectedPerfYear === currentYear && selectedPerfMonth === 'all') ? 'none' : 'inline-block';
+    }
+  }
+
+  function onPerfYearChange(value) { selectedPerfYear = value; renderPerformance(); }
+  function onPerfMonthChange(value) { selectedPerfMonth = value; renderPerformance(); }
+  function backToCurrentPeriod() { selectedPerfYear = getCurrentYearStr(); selectedPerfMonth = 'all'; renderPerformance(); }
+
+  function renderPerformance() {
+    populatePerfDropdowns();
+    const grid = document.getElementById('perfGrid');
+    if (!grid) return;
+
+    const curSymbol = getCurrency();
+    const yearStr = selectedPerfYear || getCurrentYearStr();
+    const isFullYear = (!selectedPerfMonth || selectedPerfMonth === 'all');
+
+    let prefix = '';
+    let prevPrefix = '';
+    let netLabel = '';
+    let compareSuffix = '';
+
+    if (isFullYear) {
+      prefix = `${yearStr}-`;
+      prevPrefix = `${parseInt(yearStr, 10) - 1}-`;
+      netLabel = 'صافي السنة';
+      compareSuffix = 'عن السنة السابقة';
+    } else {
+      prefix = `${yearStr}-${selectedPerfMonth}`;
+      const selDate = new Date(parseInt(yearStr, 10), parseInt(selectedPerfMonth, 10) - 1, 1);
+      const prevDate = new Date(selDate.getFullYear(), selDate.getMonth() - 1, 1);
+      prevPrefix = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+      netLabel = 'صافي الشهر';
+      compareSuffix = 'عن الشهر السابق';
+    }
+
+    const recs = state.history.filter(r => r.date && r.date.startsWith(prefix) && r.type !== 'purify');
+    const prevRecs = state.history.filter(r => r.date && r.date.startsWith(prevPrefix) && r.type !== 'purify');
+
+    const totalPnl = recs.reduce((s, r) => s + r.pnl, 0);
+    const prevPnl = prevRecs.reduce((s, r) => s + r.pnl, 0);
+    const wins = recs.filter(r => r.pnl > 0);
+    const losses = recs.filter(r => r.pnl < 0);
+    const totalDecided = wins.length + losses.length;
+    const best = wins.slice().sort((a, b) => b.pnl - a.pnl)[0];
+    const worst = losses.slice().sort((a, b) => a.pnl - b.pnl)[0];
+
+    const yearRecs = state.history.filter(r => r.date && r.date.startsWith(`${yearStr}-`) && r.type !== 'purify');
+    const yearRealizedPnl = yearRecs.reduce((s, r) => s + r.pnl, 0);
+    const isCurrentYear = (yearStr === getCurrentYearStr());
+
+    const { equity, unrealized, pricedCount, totalSymbols } = getPortfolioMetrics();
+
+    const yearCombinedPnl = isCurrentYear ? (yearRealizedPnl + unrealized) : yearRealizedPnl;
+    let yearCombinedNote = 'سنة مغلقة';
+    if (isCurrentYear) {
+      if (totalSymbols === 0) yearCombinedNote = 'محقق فقط';
+      else if (pricedCount === 0) yearCombinedNote = 'محقق (دون تسعير مفتوح)';
+      else if (pricedCount < totalSymbols) yearCombinedNote = `محقق + مفتوح تراكمي (${pricedCount}/${totalSymbols})`;
+      else yearCombinedNote = 'محقق + مفتوح تراكمي';
+    }
+
+    const cashRatio = (state.cash > 0 && (equity + state.cash) > 0)
+      ? (state.cash / (equity + state.cash) * 100)
+      : 0;
+    const cashRatioNote = state.cash < 0
+      ? '<div class="perf-compare txt-red">الكاش بالسالب</div>'
+      : '<div class="perf-compare txt-muted">على أساس التكلفة</div>';
+
+    let compareHtml = '<div class="perf-compare txt-muted">—</div>';
+    if (prevRecs.length > 0 || recs.length > 0) {
+      const diff = totalPnl - prevPnl;
+      const color = diff >= 0 ? 'txt-green' : 'txt-red';
+      const arrow = diff >= 0 ? '▲' : '▼';
+      compareHtml = `<div class="perf-compare ${color}">${arrow} ${fmt(Math.abs(diff))} ${curSymbol} ${compareSuffix}</div>`;
+    }
+
+    let seventhCardHtml = '';
+    if (isFullYear) {
+      const hasRecs = recs.length > 0;
+      const avgTrade = hasRecs ? (totalPnl / recs.length) : 0;
+      const avgClass = !hasRecs ? 'txt-muted' : (avgTrade >= 0 ? 'txt-green' : 'txt-red');
+      const avgVal = hasRecs ? `${avgTrade >= 0 ? '+' : ''}${fmt(avgTrade)} ${curSymbol}` : '—';
+      seventhCardHtml = `
+        <div class="perf-card">
+          <div class="perf-label">متوسط الصفقة (${esc(yearStr)})</div>
+          <div class="perf-val ${avgClass}">${avgVal}</div>
+          <div class="perf-compare txt-muted">${recs.length} صفقة في ${esc(yearStr)}</div>
+        </div>`;
+    } else {
+      seventhCardHtml = `
+        <div class="perf-card">
+          <div class="perf-label">صافي الأرباح المحققة (${esc(yearStr)})</div>
+          <div class="perf-val ${yearRealizedPnl >= 0 ? 'txt-green' : 'txt-red'}">${yearRealizedPnl >= 0 ? '+' : ''}${fmt(yearRealizedPnl)} ${curSymbol}</div>
+          <div class="perf-compare txt-muted">${yearRecs.length} صفقة في ${esc(yearStr)}</div>
+        </div>`;
+    }
+
+    grid.innerHTML = `
+      <div class="perf-card">
+        <div class="perf-label">${netLabel}</div>
+        <div class="perf-val ${totalPnl >= 0 ? 'txt-green' : 'txt-red'}">${totalPnl >= 0 ? '+' : ''}${fmt(totalPnl)} ${curSymbol}</div>
+        ${compareHtml}
+      </div>
+      <div class="perf-card">
+        <div class="perf-label">معدل الربح</div>
+        <div class="perf-val txt-orange">${fmt(totalDecided > 0 ? (wins.length / totalDecided * 100) : 0, 1)}%</div>
+        <div class="perf-compare txt-muted">${wins.length}✓ / ${losses.length}✗</div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-label">عدد الصفقات</div>
+        <div class="perf-val">${recs.length}</div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-label">نسبة الكاش (الآن)</div>
+        <div class="perf-val ${state.cash < 0 ? 'txt-red' : 'txt-cyan'}">${fmt(cashRatio, 1)}%</div>
+        ${cashRatioNote}
+      </div>
+      <div class="perf-card">
+        <div class="perf-label">أفضل صفقة</div>
+        <div class="perf-val perf-val-sm txt-green">${best ? `${esc(best.symbol)} +${fmt(best.pnl)} ${curSymbol}` : '—'}</div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-label">أسوأ صفقة</div>
+        <div class="perf-val perf-val-sm txt-red">${worst ? `${esc(worst.symbol)} ${fmt(worst.pnl)} ${curSymbol}` : '—'}</div>
+      </div>
+      ${seventhCardHtml}
+      <div class="perf-card border-orange">
+        <div class="perf-label txt-orange">إجمالي ر/خ الكلي (${esc(yearStr)})</div>
+        <div class="perf-val ${yearCombinedPnl >= 0 ? 'txt-green' : 'txt-red'}">${yearCombinedPnl >= 0 ? '+' : ''}${fmt(yearCombinedPnl)} ${curSymbol}</div>
+        <div class="perf-compare txt-muted">${yearCombinedNote}</div>
+      </div>`;
+  }
+
+  /* ============================================================
+     الأرشيف (قابل للطي والفتح مع ترتيب زمني متسق)
+     ============================================================ */
+  function toggleHistoryPanel() {
+    isHistoryOpen = !isHistoryOpen;
+    const box = document.getElementById('historyCollapse');
+    if (box) box.style.display = isHistoryOpen ? 'block' : 'none';
+    updateHistoryToggleBtn();
+  }
+
+  function updateHistoryToggleBtn() {
+    const btn = document.getElementById('toggleHistoryBtn');
+    if (!btn) return;
+    const total = state.history.length;
+    btn.textContent = isHistoryOpen
+      ? `▲ إخفاء الأرشيف (${total})`
+      : `📂 عرض الأرشيف (${total})`;
+  }
+
+  function renderHistory() {
+    updateHistoryToggleBtn();
+    const sym = (document.getElementById('filterSymbol')?.value || '').toUpperCase().trim();
+    const type = document.getElementById('filterType')?.value || '';
+    const from = document.getElementById('filterDateFrom')?.value || '';
+    const to = document.getElementById('filterDateTo')?.value || '';
+    const tbody = document.getElementById('historyBody');
+    tbody.innerHTML = '';
+    let shown = 0;
+
+    const entries = state.history
+      .map((r, origIdx) => ({ r, origIdx }))
+      .sort((a, b) => {
+        const da = a.r.date || '';
+        const db = b.r.date || '';
+        if (da !== db) return db.localeCompare(da);
+        return b.origIdx - a.origIdx;
+      });
+
+    for (const { r, origIdx } of entries) {
+      if ((sym && !r.symbol.toUpperCase().includes(sym)) ||
+          (type && r.type !== type) ||
+          (from && r.date < from) ||
+          (to && r.date > to)) continue;
+
+      let opName = 'بيع', opClass = 'op-sell';
+      if (r.type === 'delist') { opName = 'شطب'; opClass = 'op-delist'; }
+      if (r.type === 'purify') { opName = 'تطهير'; opClass = 'op-purify'; }
+
+      const tr = document.createElement('tr');
+      tr.dataset.idx = origIdx;
+      tr.innerHTML = `
+        <td class="td-center"><input type="checkbox" class="hist-chk chk-inline" data-idx="${origIdx}" aria-label="تحديد سجل ${esc(r.symbol)}"></td>
+        <td class="td-muted-xs">${esc(r.date)}</td>
+        <td class="txt-cyan">${esc(r.symbol)}</td>
+        <td><span class="op-badge ${opClass}">${opName}</span></td>
+        <td>${r.shares ? fmt(r.shares, 0) : '—'}</td>
+        <td class="td-bold ${r.pnl >= 0 ? 'txt-green' : 'txt-red'}">${r.pnl >= 0 ? '+' : ''}${fmt(r.pnl)}</td>
+        <td class="td-muted-xs">${esc(r.detail || '')}</td>`;
+      tbody.appendChild(tr);
+      shown++;
+    }
+    if (!shown) tbody.innerHTML = '<tr class="empty-row"><td colspan="7">لا توجد سجلات</td></tr>';
+    updateBulkBar();
+  }
+
+  function clearFilters() {
+    ['filterSymbol','filterType','filterDateFrom','filterDateTo'].forEach(id => document.getElementById(id).value = '');
+    renderHistory();
+  }
+  function updateBulkBar() {
+    const all = document.querySelectorAll('.hist-chk');
+    const checked = document.querySelectorAll('.hist-chk:checked');
+    const count = document.getElementById('selectedCount');
+    const btn = document.getElementById('deleteSelectedBtn');
+    const selAll = document.getElementById('selectAllHistory');
+
+    if (selAll) {
+      selAll.checked = all.length > 0 && checked.length === all.length;
+      selAll.indeterminate = checked.length > 0 && checked.length < all.length;
+    }
+
+    if (checked.length > 0) {
+      count.innerText = `تم تحديد ${checked.length}`;
+      count.style.display = 'inline';
+      btn.style.display = 'inline-block';
+    } else {
+      count.style.display = 'none';
+      btn.style.display = 'none';
+    }
+  }
+  function deleteSelectedHistory() {
+    const checked = document.querySelectorAll('.hist-chk:checked');
+    if (checked.length === 0) return;
+    showConfirm('حذف متعدد',
+      `هل تريد حذف ${checked.length} سجل من الأرشيف؟<br><br><span class="txt-muted" style="font-size:12px;">ملاحظة: الحذف يعدّل إحصاءات الأرباح فقط ولا يؤثر على رصيد الكاش أو صندوق التطهير.</span>`,
+      () => {
+        const indices = Array.from(checked).map(c => parseInt(c.dataset.idx, 10)).sort((a, b) => b - a);
+        indices.forEach(idx => state.history.splice(idx, 1));
+        saveState('حذف متعدد');
+        const selAll = document.getElementById('selectAllHistory');
+        if (selAll) { selAll.checked = false; selAll.indeterminate = false; }
+        updateBulkBar();
+        closeModal('actionModal');
+      });
+  }
+
+  /* ============================================================
+     الأسعار الحية (مع إلغاء فوري عند تبديل المحفظة ومعالجة 401/403/429)
+     ============================================================ */
+  async function refreshPrices(silent = false) {
+    if (isFetchingPrices) return;
+
+    if (getActiveMarketType() === 'sa') {
+      if (!silent) {
+        showNotif('ℹ️', 'السوق السعودي', 'Finnhub يدعم السوق الأمريكي فقط — انقر على خلية السعر لتعديله يدوياً', 'var(--cyan)');
+      }
+      return;
+    }
+    if (!globalSettings.finnhubKey) {
+      if (!silent) {
+        showNotif('⚠️','لا يوجد مفتاح','أضف مفتاح Finnhub في الإعدادات','var(--orange)');
+        openSettings();
+      }
+      return;
+    }
+    const symbols = Object.keys(state.portfolio);
+    if (symbols.length === 0) {
+      if (!silent) showNotif('ℹ️','المحفظة فارغة','لا توجد أسهم لتحديثها','var(--cyan)');
+      return;
+    }
+
+    const mySession = ++fetchSessionId;
+    const targetPortfolioId = activePortfolioId;
+    isFetchingPrices = true;
+    let finalDotClass = '';
+    const btn = document.getElementById('refreshPricesBtn');
+    const setRefreshBtn = (dotClass, label) => {
+      if (!btn) return;
+      btn.innerHTML = `<span class="fetch-dot ${dotClass}" id="fetchDot" title="حالة الأسعار"></span> ${label}`;
+    };
+
+    setRefreshBtn('fetching', `🔄 0/${symbols.length}`);
+    if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+
+    try {
+      let ok = 0;
+      let authError = false;
+      let rateLimited = false;
+
+      for (let i = 0; i < symbols.length; i++) {
+        if (mySession !== fetchSessionId || activePortfolioId !== targetPortfolioId) {
+          return;
+        }
+        const sym = symbols[i];
+        setRefreshBtn('fetching', `🔄 ${i + 1}/${symbols.length}`);
+
+        const controller = new AbortController();
+        activeFetchController = controller;
+        const timer = setTimeout(() => controller.abort(), 10000);
+        try {
+          const res = await fetch(
+            `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(globalSettings.finnhubKey)}`,
+            { signal: controller.signal }
+          );
+          if (mySession !== fetchSessionId || activePortfolioId !== targetPortfolioId) return;
+          if (res.status === 401 || res.status === 403) {
+            authError = true;
+            break;
+          }
+          if (res.status === 429) {
+            rateLimited = true;
+            break;
+          }
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (mySession !== fetchSessionId || activePortfolioId !== targetPortfolioId) return;
+          if (data && data.c > 0 && state.portfolio[sym]) {
+            state.prices[sym] = data.c;
+            ok++;
+          }
+        } catch (e) {
+          if (mySession !== fetchSessionId) return;
+          console.warn('فشل جلب', sym, e);
+        } finally {
+          clearTimeout(timer);
+          if (activeFetchController === controller) activeFetchController = null;
+        }
+        if (i < symbols.length - 1) {
+          await new Promise(resolve => {
+            activeFetchDelayResolve = resolve;
+            activeFetchDelayTimer = setTimeout(() => {
+              activeFetchDelayTimer = null;
+              activeFetchDelayResolve = null;
+              resolve();
+            }, 1100);
+          });
+        }
+      }
+
+      if (mySession !== fetchSessionId || activePortfolioId !== targetPortfolioId) return;
+
+      if (authError) {
+        finalDotClass = 'err';
+        if (!silent) {
+          showNotif('❌', 'مفتاح API غير صالح', 'رفض Finnhub المفتاح (401/403) — تحقق منه في الإعدادات', 'var(--red)', true);
+        }
+        return;
+      }
+
+      persistActivePortfolioData();
+      syncCommittedSnap();
+      document.getElementById('priceTimestamp').innerText = new Date().toLocaleTimeString('ar-SA');
+      updateUI();
+      checkSLTPAlerts();
+
+      if (rateLimited) {
+        finalDotClass = ok > 0 ? 'ok' : 'err';
+        if (!silent) {
+          showNotif('⏳', 'حد الطلبات (429)', `تم تحديث ${ok}/${symbols.length} سهم قبل بلوغ حد Finnhub — حاول بعد دقيقة`, 'var(--orange)', true);
+        }
+        return;
+      }
+
+      finalDotClass = ok > 0 ? 'ok' : 'err';
+      if (!silent) {
+        if (ok > 0) showNotif('✅','تم التحديث',`${ok}/${symbols.length} سهم`,'var(--green)');
+        else showNotif('❌','فشل التحديث','تحقق من المفتاح أو الإنترنت','var(--red)');
+      }
+    } finally {
+      if (mySession === fetchSessionId) {
+        isFetchingPrices = false;
+        setRefreshBtn(finalDotClass, '🔄 أسعار');
+        if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+      }
+    }
+  }
+
+  function checkSLTPAlerts() {
+    const alerts = [];
+    for (const sym of Object.keys(state.portfolio)) {
+      const pos = state.portfolio[sym];
+      const cur = state.prices[sym];
+      if (!cur) continue;
+      if (pos.sl && cur <= pos.sl) alerts.push({ type: 'sl', sym, cur, target: pos.sl });
+      if (pos.tp && cur >= pos.tp) alerts.push({ type: 'tp', sym, cur, target: pos.tp });
+    }
+    if (alerts.length === 0) return;
+
+    const first = alerts[0];
+    const extra = alerts.length > 1 ? ` (+ ${alerts.length - 1} تنبيهات أخرى)` : '';
+    if (first.type === 'sl') {
+      showNotif('⛔', `وقف خسارة — ${first.sym}${extra}`,
+        `${fmt(first.cur,3)} وصل للحد ${fmt(first.target,3)}`,
+        'var(--red)', true);
+    } else {
+      showNotif('🎯', `هدف — ${first.sym}${extra}`,
+        `${fmt(first.cur,3)} وصل للهدف ${fmt(first.target,3)}`,
+        'var(--green)', true);
+    }
+  }
+
+  function autoRefreshPricesOnLoad() {
+    if (!globalSettings.autoRefreshOnLoad) return;
+    if (getActiveMarketType() === 'sa') return;
+    if (!globalSettings.finnhubKey) return;
+    if (Object.keys(state.portfolio).length === 0) return;
+    refreshPrices(true);
+  }
+
+  /* ============================================================
+     Undo
+     ============================================================ */
+  function doUndo() {
+    if (undoStack.length === 0) {
+      return showNotif('⚠️','لا يوجد','لا توجد عمليات للتراجع','var(--orange)');
+    }
+    const last = undoStack.pop();
+    state = normalizePortfolioData(JSON.parse(last.snap));
+    persistActivePortfolioData();
+    syncCommittedSnap();
+    updateUI();
+    showNotif('↩️','تم التراجع',`أُلغي: ${last.action}`,'var(--cyan)');
+  }
+
+  /* ============================================================
+     تصدير / استيراد (باستخدام Blob وحماية ضد التلف والمفاتيح المحجوزة)
+     ============================================================ */
+  function downloadJSON(payload, filename) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportCurrent() {
+    const name = getActivePortfolioName();
+    const type = getActivePortfolioType();
+    const payload = {
+      _type: 'single',
+      _portfolioName: name,
+      _marketType: type,
+      _exportedAt: new Date().toISOString(),
+      data: state
+    };
+    const safeName = name.replace(/[^\w\u0600-\u06FF-]/g, '_');
+    downloadJSON(payload, `Backup_${safeName}_${getDateStr()}.json`);
+    safeSetItem(BACKUP_KEY, Date.now().toString());
+    showNotif('💾','تم التصدير',`${name}`, 'var(--green)');
+  }
+
+  function exportAll() {
+    persistActivePortfolioData();
+    const all = {};
+    portfoliosList.forEach(p => {
+      const raw = localStorage.getItem(PF_DATA_PREFIX + p.id);
+      let parsedData = {};
+      if (raw) {
+        try {
+          parsedData = JSON.parse(raw);
+        } catch (err) {
+          console.warn('تعذّر قراءة بيانات المحفظة:', p.id, err);
+        }
+      }
+      all[p.id] = {
+        name: p.name,
+        type: p.type || 'us',
+        data: normalizePortfolioData(parsedData)
+      };
+    });
+    const payload = {
+      _type: 'all',
+      _exportedAt: new Date().toISOString(),
+      _activeId: activePortfolioId,
+      portfolios: all
+    };
+    downloadJSON(payload, `AllPortfolios_${getDateStr()}.json`);
+    safeSetItem(BACKUP_KEY, Date.now().toString());
+    showNotif('📦','تم التصدير',`${portfoliosList.length} محفظة`, 'var(--green)');
+  }
+
+  function importData(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+
+        if (d && d._type === 'all' && d.portfolios && typeof d.portfolios === 'object' && !Array.isArray(d.portfolios)) {
+          const pfKeys = Object.keys(d.portfolios).filter(k =>
+            isSafeKey(k) && Object.prototype.hasOwnProperty.call(d.portfolios, k)
+          );
+          if (pfKeys.length === 0) {
+            return showNotif('❌','ملف فارغ','الملف لا يحتوي على أي محافظ','var(--red)');
+          }
+          showConfirm('📦 استيراد كل المحافظ',
+            `الملف يحتوي <b>${pfKeys.length}</b> محفظة.<br><br>
+             <b class="txt-red">سيتم استبدال كل محافظك الحالية!</b><br>
+             هل تريد المتابعة؟`,
+            () => {
+              const oldIds = portfoliosList.map(p => p.id);
+              const newIds = new Set(pfKeys);
+              const newList = [];
+
+              for (const id of pfKeys) {
+                const p = d.portfolios[id];
+                newList.push({
+                  id,
+                  name: typeof p?.name === 'string' && p.name.trim() ? p.name.trim() : 'محفظة',
+                  type: p?.type === 'sa' ? 'sa' : 'us'
+                });
+                const norm = normalizePortfolioData(p?.data);
+                if (!safeSetItem(PF_DATA_PREFIX + id, JSON.stringify(norm))) return;
+              }
+
+              if (!safeSetItem(PF_LIST_KEY, JSON.stringify(newList))) return;
+
+              oldIds.forEach(oldId => {
+                if (!newIds.has(oldId)) {
+                  try { localStorage.removeItem(PF_DATA_PREFIX + oldId); } catch (err) {}
+                }
+              });
+
+              portfoliosList = newList;
+              const hasActive = isSafeKey(d._activeId) && Object.prototype.hasOwnProperty.call(d.portfolios, d._activeId);
+              const newActive = hasActive ? d._activeId : portfoliosList[0].id;
+
+              closeModal('actionModal');
+              activatePortfolio(newActive, { persistCurrent: false });
+              showNotif('📦','تم الاستيراد',`${portfoliosList.length} محفظة`,'var(--green)');
+            });
+        }
+        else if (d && d._type === 'single' && d.data) {
+          if (portfoliosList.length >= 20) {
+            return showNotif('⚠️','حد أقصى','لا يمكن إضافة أكثر من 20 محفظة','var(--orange)');
+          }
+          const newId = genPortfolioId();
+          const rawName = (typeof d._portfolioName === 'string' && d._portfolioName.trim()) ? d._portfolioName.trim() : 'مستوردة';
+          let name = rawName;
+          let counter = 1;
+          while (portfoliosList.find(p => p.name === name)) {
+            name = `${rawName} (${counter++})`;
+          }
+          const norm = normalizePortfolioData(d.data);
+          if (!safeSetItem(PF_DATA_PREFIX + newId, JSON.stringify(norm))) return;
+
+          portfoliosList.push({ id: newId, name: name, type: d._marketType === 'sa' ? 'sa' : 'us' });
+          safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+
+          activatePortfolio(newId);
+          showNotif('📂','تم الاستيراد',`محفظة جديدة: "${name}"`,'var(--green)');
+        }
+        else if (d && (d.portfolio || d.cash !== undefined)) {
+          if (portfoliosList.length >= 20) {
+            return showNotif('⚠️','حد أقصى','لا يمكن إضافة أكثر من 20 محفظة','var(--orange)');
+          }
+          const newId = genPortfolioId();
+          let name = 'مستوردة';
+          let counter = 1;
+          while (portfoliosList.find(p => p.name === name)) {
+            name = `مستوردة (${counter++})`;
+          }
+          const normalized = normalizePortfolioData(d);
+          if (!safeSetItem(PF_DATA_PREFIX + newId, JSON.stringify(normalized))) return;
+
+          portfoliosList.push({ id: newId, name: name, type: 'us' });
+          safeSetItem(PF_LIST_KEY, JSON.stringify(portfoliosList));
+
+          activatePortfolio(newId);
+          showNotif('📂','تم الاستيراد',`محفظة جديدة: "${name}"`,'var(--green)');
+        }
+        else {
+          showNotif('❌','ملف غير صالح','الملف لا يحتوي على بيانات معروفة','var(--red)');
+        }
+      } catch (err) {
+        console.error(err);
+        showNotif('❌','خطأ','تعذّر قراءة الملف','var(--red)');
+      }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  }
+
+  /* ============================================================
+     تذكير النسخة الاحتياطية (فقط عند وجود أسهم أو صفقات)
+     ============================================================ */
+  function checkBackupReminder() {
+    const hasData = Object.keys(state.portfolio).length > 0 || state.history.length > 0;
+    if (!hasData) return;
+    const rawLast = localStorage.getItem(BACKUP_KEY);
+    const lastTs = rawLast ? Number(rawLast) : NaN;
+    const week = 7 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    if (!Number.isFinite(lastTs) || (now - lastTs) > week) {
+      setTimeout(() => {
+        showNotif('💾','تذكير النسخ الاحتياطي',
+          'مرّ أكثر من أسبوع — يُنصح بحفظ نسخة JSON',
+          'var(--orange)', true);
+      }, 3000);
+    }
+  }
+
+  /* ============================================================
+     التهيئة الفورية عبر DOMContentLoaded
+     ============================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    loadGlobalSettings();
+    loadPortfoliosList();
+    loadActivePortfolioData();
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+    renderPortfolioSwitcher();
+    updateUI();
+    updateUndoButton();
+
+    document.getElementById('portfolioSwitcher').addEventListener('change', e => switchPortfolio(e.target.value));
+    document.getElementById('importFile').addEventListener('change', importData);
+    document.getElementById('perfYearSelect').addEventListener('change', e => onPerfYearChange(e.target.value));
+    document.getElementById('perfMonthSelect').addEventListener('change', e => onPerfMonthChange(e.target.value));
+    document.getElementById('filterSymbol').addEventListener('input', renderHistory);
+    document.getElementById('filterType').addEventListener('change', renderHistory);
+    document.getElementById('filterDateFrom').addEventListener('change', renderHistory);
+    document.getElementById('filterDateTo').addEventListener('change', renderHistory);
+
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+    });
+
+    document.addEventListener('keydown', e => {
+      const openMod = document.querySelector('.modal-overlay.open');
+      if (e.key === 'Escape' && openMod) {
+        closeModal(openMod.id);
+      } else if (e.key === 'Tab' && openMod) {
+        const focusables = Array.from(
+          openMod.querySelectorAll('button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(el => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first || !openMod.contains(document.activeElement)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last || !openMod.contains(document.activeElement)) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      } else if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') {
+        if (openMod) {
+          e.preventDefault();
+          if (openMod.id === 'settingsModal') saveSettings();
+          else if (openMod.id === 'sltpModal') saveSLTP();
+          else if (openMod.id === 'actionModal') document.getElementById('actionConfirmBtn')?.click();
+        }
+      }
+    });
+
+    // دعم زر Enter في النماذج الجانبية
+    const bindPanelEnter = (panelId, handler) => {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      panel.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && !document.querySelector('.modal-overlay.open')) {
+          e.preventDefault();
+          handler();
+        }
+      });
+    };
+    bindPanelEnter('openPosPanel', openPosition);
+    bindPanelEnter('calcPanel', () => calculateTrade('buy'));
+    bindPanelEnter('simPanel', calcSimDCA);
+
+    document.getElementById('noteInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addNote();
+    });
+
+    document.getElementById('selectAllHistory').addEventListener('change', e => {
+      const checked = e.target.checked;
+      document.querySelectorAll('.hist-chk').forEach(chk => chk.checked = checked);
+      updateBulkBar();
+    });
+    document.getElementById('historyBody').addEventListener('change', e => {
+      if (e.target.classList.contains('hist-chk')) updateBulkBar();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      persistActivePortfolioData();
+    });
+
+    checkBackupReminder();
+    setTimeout(autoRefreshPricesOnLoad, 2000);
+  });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
