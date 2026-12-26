@@ -1,6 +1,6 @@
 {
-  "name": "إدارة الأسهم",
-  "short_name": "إدارة الأسهم",
+  "name": "Stocks",
+  "short_name": "Stocks",
   "start_url": "./CommandCenter1.html",
   "display": "standalone",
   "background_color": "#0e1424",
